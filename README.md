@@ -1,12 +1,14 @@
 # jax-healpix
 
-This project is beginning a JAX-native implementation of HEALPix, using
-healpy 1.18.1 as its initial compatibility reference. No numerical API is
-implemented yet. Plotting and display projections are outside its scope.
+This project is building a JAX-native implementation of HEALPix, using
+healpy 1.18.1 as its initial compatibility reference. Geometry and packed-alm
+layout helpers are available; spherical transforms are not yet implemented.
+Plotting and display projections are outside its scope.
 
 See the [roadmap](docs/plan/README.md), [task tracker](docs/plan/tracker.md),
-[validation contract](docs/plan/validation.md), and
-[compatibility inventory](docs/compatibility.md).
+[validation contract](docs/plan/validation.md),
+[compatibility inventory](docs/compatibility.md), and
+[geometry and coefficient layout](docs/layout.md).
 Reference fixtures and benchmark instructions are documented in
 [tests/FIXTURES.md](tests/FIXTURES.md) and [benchmarks/README.md](benchmarks/README.md).
 

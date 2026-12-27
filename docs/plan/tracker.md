@@ -9,7 +9,7 @@ each handoff. Obtain approval for code changes as required by [AGENTS.md](../../
 ## Roadmap status
 
 - [ ] [00 Reference harness](00-reference.md) — in progress; see below.
-- [ ] [01 Layout](01-layout.md) — blocked on 00.
+- [ ] [01 Layout](01-layout.md) — implementation and initial comparisons complete; qualification remains open.
 - [ ] [02 Longitude](02-longitude.md) — blocked on 01.
 - [ ] [03 Latitude](03-latitude.md) — blocked on 01.
 - [ ] [04 Scalar SHT](04-scalar.md) — blocked on 02 and 03.
@@ -56,9 +56,9 @@ each handoff. Obtain approval for code changes as required by [AGENTS.md](../../
   at NSIDE 256, 512 and 1024. Repeat the close NSIDE 256 scalar comparison in
   a fresh process.
 - [ ] Complete benchmark instrumentation: actual JAX compilation counts,
-  per-call peak live memory, plan-cache behavior and GPU evidence remain pending;
-  there is no candidate implementation yet. Qualify the production thread
-  configuration before performance claims.
+  per-call peak live memory, plan-cache behavior and GPU evidence remain pending.
+  The layout candidate has initial timings; qualify production threading before
+  performance claims.
 - [x] Obtain matching healpy and DUCC source archives, verify checksums and
   record license evidence and recovery URLs in [references.md](references.md).
 
@@ -71,11 +71,47 @@ each handoff. Obtain approval for code changes as required by [AGENTS.md](../../
 - [x] Exercise the runner on healpy `alm2map`, `map2alm`, `ang2pix` and `alm2cl`;
   provide the fixture manifest and raw CPU baseline records.
 
+## Step 01 detail
+
+- [x] Add size/order helpers, RING descriptors, RING and NESTED `pix2ring`,
+  packed-alm indexing and resizing; document the plan for steps 02 and 03 in
+  [layout.md](../layout.md).
+- [x] Compare small power-of-two and non-power-of-two RING geometries (excluding
+  NSIDE 3), large metadata, truncated modes, invalid inputs, JIT and batching
+  against healpy and DUCC. Verify resize JVP/VJP and x64-disabled behavior.
+- [x] Record 20-sample NSIDE 256, 512 and 1024 CPU layout comparisons; include
+  one- and four-thread environment settings at 256. Record compilation,
+  transfers and eager and compiled timings where available.
+- [ ] Complete the reference contracts and compatibility qualification for
+  step 01; see the [ledger](../compatibility.md) for known differences.
+- [ ] Complete performance qualification and instrumentation: actual JAX worker
+  count, compilation count, peak live memory, GPU and production threading are
+  unmeasured. The documented layout has yet to be consumed by steps 02 and 03.
+
+The expanded geometry test checks every RING and NESTED pixel at NSIDE 32, 64,
+128, 256 and 512 against healpy; all 13 cases passed. The x64 one-thread full
+suite passed 121 tests. The earlier geometry suite passed 12 tests in both one-
+and four-thread environments. A Meson install into a temporary prefix imported
+and exercised the installed modules.
+
+The original one-thread NSIDE 256 run measured 757.40 µs for the synchronized
+public `ringinfo` call with host input and device output. After compiling its
+shared kernel and moving eager checks to the host, the same path measured
+49.88 µs (49.71 µs in a fresh-process repeat), versus 6.92 µs for healpy.
+The validated public host-to-host call measured 77.35 µs (67.71 µs in the
+repeat). The first public call, after backend initialization, took 102.64 ms
+and included compilation. At NSIDE 512 and 1024, synchronized public calls
+measured 69.33 and 75.38 µs versus healpy's 11.92 and 21.90 µs. Original and
+updated raw samples are in [benchmarks/results](../../benchmarks/results).
+These CPU measurements do not establish performance parity: public host-to-host
+calls remain slower, actual JAX worker count is unknown, and GPU behavior has
+not been measured.
+
 ## Evidence and deviations
 
-- The package is a scaffold with no numerical HEALPix functions. The
-  reference-only tests and CPU baselines compare healpy, DUCC and independent
-  analytic or SciPy calculations; they do not measure a JAX implementation.
+- Step 00's reference-only tests and original CPU baselines compare healpy,
+  DUCC and independent analytic or SciPy calculations. They do not measure the
+  JAX implementation added in step 01.
 - The initial package used setuptools; at the user's request it was changed to
   Meson with `meson-python`. The roadmap did not prescribe a build backend.
   Meson owns the current `0.0.0` version. The documented conda environment has
@@ -110,8 +146,8 @@ each handoff. Obtain approval for code changes as required by [AGENTS.md](../../
 ## Next handoff
 
 Continue the per-entry reference contract audit and benchmark instrumentation.
-Use the specified conda Python and keep reference-only tests offline. Step 01
-is the next algorithmic task after 00. Exclude NSIDE 3 from test cases as
-requested; other planned non-power-of-two RING cases are unchanged. The
-compatibility ledger is not evidence that a JAX numerical API is implemented
-or verified.
+Resolve the step 01 compatibility and performance gaps, then consume the
+[layout contract](../layout.md) in steps 02 and 03. Use the specified conda
+Python and keep reference-only tests offline. Exclude NSIDE 3 from test cases
+as requested; other planned non-power-of-two RING cases are unchanged. The
+compatibility ledger records partial behavior, not full healpy compatibility.

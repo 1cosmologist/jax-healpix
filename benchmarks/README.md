@@ -4,9 +4,8 @@
 DUCC for scalar and polarized synthesis and uniform analysis (iterations 0 and
 3), and RING `ang2pix`. It checks `alm2cl` against an independent packed-mode
 sum. Inputs are seeded, host-resident FP64/complex128, with L=M=3N−1; map
-analysis uses uniform weights. Timing is synchronous wall time. There is no JAX
-candidate yet, so compilation, device transfers and candidate/reference ratios
-are not measured.
+analysis uses uniform weights. Timing is synchronous wall time. This runner measures reference implementations only; the separate layout runner
+below compares JAX geometry and coefficient indexing with healpy.
 
 For example, using the prescribed environment:
 
@@ -51,12 +50,45 @@ configuration. Compare repeat runs before drawing conclusions about close
 results. `jax_timing.measure_jax` is a reusable fixed-shape candidate helper:
 it validates results and separately measures transfer, lowering, compilation,
 synchronized execution and host-to-host calls. Its memory statistics depend on
-the backend, and its actual compilation count is not yet instrumented. Integrate
-it with a candidate and add workload-specific plan and cache measurements when
-one exists.
+the backend, and its actual compilation count is not yet instrumented. The
+layout runner uses it; workload-specific plan and cache measurements remain
+pending.
 
 The stored runs include NSIDE 256 with one and four threads and NSIDE 512 and
 1024 with four threads. Files ending in `_accuracy.json` contain independent
 single-call comparisons with ring/degree/order error breakdowns; they are not
 timing samples. The NSIDE 256 one-thread scalar synthesis repeat is stored
 separately. The NSIDE 1024 runs used `--max-memory-gib 12`.
+
+## Geometry and packed-alm indexing
+
+`layout.py` checks and times vectorized `Alm.getidx`, `Alm.getlm`, and
+`ringinfo` against healpy. Example (run from the project root):
+
+```sh
+MPLCONFIGDIR=/private/tmp/mpl-jax-healpix XDG_CACHE_HOME=/private/tmp \
+JAX_ENABLE_X64=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+/Users/shamik/opt/cmbenv/mac-0.0.1/conda/bin/python benchmarks/layout.py \
+  --nside 256 --samples 20 --output benchmarks/results/layout_n256_threads1.json
+```
+
+Raw reference, eager candidate, compiled device and host-to-host timings are
+retained with median and p95. The compiled host-to-host path calls the already
+compiled executable and includes transfers, but omits eager Python validation.
+The eager path includes validation and synchronization. Compilation count,
+per-call peak live memory, actual JAX worker count, GPU and tuned production
+thread evidence are unavailable. CPU device memory statistics may be null.
+The one- and four-thread environment settings do not establish JAX's actual
+worker count and are not a qualified production benchmark. Use `--case ringinfo`
+to measure only that operation. The runner initializes the JAX backend first,
+then records `first_public_call_seconds` (including any kernel compilation)
+and checks the public result. `candidate_eager` synchronizes the public call
+with host input and device output; `public_host_to_host` also obtains host
+results and includes eager validation. `host_to_host` instead uses an already
+compiled executable and explicit transfers, bypassing public validation.
+
+The `layout_n*_threads*.json` files retain the original step 01 measurements.
+The `ringinfo_jit_n*_threads*.json` files contain measurements after compiling
+the ring kernels. A second NSIDE 256 one-thread run records repeat variability.
+These records include raw samples; their reported thread settings do not
+establish JAX's actual worker count.

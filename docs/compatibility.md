@@ -14,8 +14,9 @@ are no arguments. All exceptions, data requirements, mutation, shapes, dtypes,
 warnings, and alias/deprecation behavior are **pending** executable probes
 unless explicitly recorded below. The owner column names the intended roadmap
 step and future healpy-style test module(s); it does not assert tests exist.
-`pending` means unimplemented and unverified. `excluded` is display-only and
-outside project scope. Namespace review also covers incidental imports.
+`pending` means unimplemented and unverified. `partial` means an implementation
+exists but does not yet satisfy the complete reference contract. `excluded` is
+display-only and outside project scope. Namespace review also covers incidental imports.
 The companion [static contract evidence](reference_contract_evidence.json)
 records signatures, alias identities, source locations, syntactic `raise`
 expressions, assertions, parameter writes, possible I/O and warning calls,
@@ -65,13 +66,42 @@ specific 1.18.1 behaviors; they do not certify the full contract of each API:
   for a two-dimensional input. The targeted edge cases and mutation behavior
   are checked in `tests/test_reference_pixelfunc.py`.
 
+## Step 01 candidate observations
+
+The [layout implementation](layout.md) covers the step 01 inventory entries;
+the rows remain partial until their full behavior and performance are qualified.
+The test suite compares descriptors with DUCC and healpy, packed indices and
+resizing with healpy, and tests JIT, batching, large indices, and resize
+gradients. For NSIDE 32, 64, 128, 256 and 512, it compares `pix2ring` against
+healpy for every pixel in both RING and NESTED order. It excludes NSIDE 3 as
+requested. The following differences are known:
+
+- Geometry, alm indices and resize return immutable JAX arrays and require JAX
+  x64, while healpy returns NumPy arrays or scalar values. Host size/order
+  metadata functions use Python and NumPy. They are not JIT kernels.
+- `ringinfo` and `pix2ring` accept one-dimensional integer array-like inputs and
+  check concrete ranges with `ValueError`; healpy expects NumPy arrays and has
+  different behavior for invalid pixels. Traced inputs must already be valid.
+- `Alm.getlm` raises `ValueError` for out-of-range indices, rather than the
+  healpy assertion for indices above the layout; negative indices are rejected.
+  JAX tracing cannot perform these value checks. `resize_alm` requires valid
+  static order limits, whereas healpy's invalid-limit behavior differs.
+- `pixelfunc.get_min_valid_nside` rejects nonpositive counts with `ValueError`;
+  healpy's NumPy logarithm and integer conversion have different errors and
+  warnings. Other unusual input types, exceptions and scalar dtypes are not
+  fully audited. Integer pixel counts use an exact square check, and a
+  large-layout inverse uses integer search; these can differ from healpy's
+  floating-point approximations where those lose precision.
+- GPU, qualified production threading, actual compilation counts and per-call
+  peak memory have not been measured. See the [benchmark records](../benchmarks/README.md).
+
 | Reference name | Signature / kind | Owner (roadmap / tests) | Status |
 |---|---|---|---|
-| `healpy.Alm` | `()` | 01 / test_pixelfunc, test_sphtfunc | pending |
-| `healpy.Alm.getidx` | `(lmax, l, m)` | 01 / test_pixelfunc, test_sphtfunc | pending |
-| `healpy.Alm.getlm` | `(lmax, i=None)` | 01 / test_pixelfunc, test_sphtfunc | pending |
-| `healpy.Alm.getlmax` | `(s, mmax=None)` | 01 / test_pixelfunc, test_sphtfunc | pending |
-| `healpy.Alm.getsize` | `(lmax, mmax=None)` | 01 / test_pixelfunc, test_sphtfunc | pending |
+| `healpy.Alm` | `()` | 01 / test_pixelfunc, test_sphtfunc | partial |
+| `healpy.Alm.getidx` | `(lmax, l, m)` | 01 / test_pixelfunc, test_sphtfunc | partial |
+| `healpy.Alm.getlm` | `(lmax, i=None)` | 01 / test_pixelfunc, test_sphtfunc | partial |
+| `healpy.Alm.getlmax` | `(s, mmax=None)` | 01 / test_pixelfunc, test_sphtfunc | partial |
+| `healpy.Alm.getsize` | `(lmax, mmax=None)` | 01 / test_pixelfunc, test_sphtfunc | partial |
 | `healpy.Rotator` | `(rot=None, coord=None, inv=None, deg=True, eulertype='ZYX')` | 11 / test_rotator | pending |
 | `healpy.Rotator.ErrMessWrongPar` | `constant (str)` | 11 / test_rotator | pending |
 | `healpy.Rotator.I` | `(self, *args, **kwds)` | 11 / test_rotator | pending |
@@ -104,7 +134,7 @@ specific 1.18.1 behaviors; they do not certify the full contract of each API:
 | `healpy.blm_gauss` | `(fwhm, lmax, pol=False)` | 10 / test_sphtfunc | pending |
 | `healpy.boundaries` | `(nside, pix, step=1, nest=False)` | 09 / test_pixelfunc, test_query | pending |
 | `healpy.cartview` | `(map=None, fig=None, rot=None, zat=None, coord=None, unit='', xsize=800, ysize=None, lonra=None, latra=None, title='Cartesian view', nest=False, remove_dip=False, remove_mono=False, gal_cut=0, min=None, max=None, flip='astro', format='%.3g', cbar=True, cmap=None, badcolor='gray', bgcolor='white', norm=None, aspect=None, hold=False, sub=None, reuse_axes=False, margins=None, notext=False, return_projected_map=False, alpha=None)` | display | excluded |
-| `healpy.check_max_nside` | `(nside)` | 01 / test_pixelfunc, test_sphtfunc | pending |
+| `healpy.check_max_nside` | `(nside)` | 01 / test_pixelfunc, test_sphtfunc | partial |
 | `healpy.cookbook` | `module` | 13 / namespace review | pending |
 | `healpy.delgraticules` | `()` | display | excluded |
 | `healpy.deprecated` | `(since, **kwargs)` | 13 / namespace review | pending |
@@ -131,8 +161,8 @@ specific 1.18.1 behaviors; they do not certify the full contract of each API:
 | `healpy.gnomview` | `(map=None, fig=None, rot=None, coord=None, unit='', xsize=200, ysize=None, reso=1.5, title='Gnomonic view', nest=False, remove_dip=False, remove_mono=False, gal_cut=0, min=None, max=None, flip='astro', format='%.3g', cbar=True, cmap=None, badcolor='gray', bgcolor='white', norm=None, hold=False, sub=None, reuse_axes=False, margins=None, notext=False, return_projected_map=False, no_plot=False, alpha=None)` | display | excluded |
 | `healpy.graticule` | `(dpar=None, dmer=None, coord=None, local=None, **kwds)` | display | excluded |
 | `healpy.hotspots` | `(m)` | 09 / test_pixelfunc, test_query | pending |
-| `healpy.isnpixok` | `(npix)` | 01 / test_pixelfunc, test_sphtfunc | pending |
-| `healpy.isnsideok` | `(nside, nest=False)` | 01 / test_pixelfunc, test_sphtfunc | pending |
+| `healpy.isnpixok` | `(npix)` | 01 / test_pixelfunc, test_sphtfunc | partial |
+| `healpy.isnsideok` | `(nside, nest=False)` | 01 / test_pixelfunc, test_sphtfunc | partial |
 | `healpy.line_integral_convolution` | `(Q, U, steps=100, kernel_steps=50, step_radian=0.003, pol_min=-1e+30, pol_max=1e+30, rand_seed=42, ell=None, texture=None, modulate=False)` | 09 / test_line_integral_convolution | pending |
 | `healpy.ma` | `(m, badval=-1.6375e+30, rtol=1e-05, atol=1e-08, copy=True)` | 09 / test_pixelfunc, test_query | pending |
 | `healpy.map2alm` | `(maps, lmax=None, mmax=None, iter=3, pol=True, use_weights=False, datapath=None, gal_cut=0, use_pixel_weights=False, verbose=True)` | 04 / test_sphtfunc | pending |
@@ -150,17 +180,17 @@ specific 1.18.1 behaviors; they do not certify the full contract of each API:
 | `healpy.newvisufunc` | `module` | display | excluded |
 | `healpy.newvisufunc.newprojplot` | `(theta, phi, fmt=None, lonlat=False, **kwargs)` | display | excluded |
 | `healpy.newvisufunc.projview` | `(m=None, fig=None, rot=None, coord=None, unit='', xsize=1000, width=None, nest=False, min=None, max=None, flip='astro', format='%g', cbar=True, cmap='viridis', badcolor='grey', bgcolor='white', norm=None, norm_dict=None, graticule=False, graticule_labels=False, rot_graticule=False, graticule_coord=None, override_rot_graticule_properties=None, return_only_data=False, projection_type='mollweide', cb_orientation='horizontal', xlabel=None, ylabel=None, longitude_grid_spacing=60, latitude_grid_spacing=30, override_plot_properties=None, title=None, rlabel=None, llabel=None, xtick_label_color='black', ytick_label_color='black', graticule_color=None, fontname=None, fontsize=None, phi_convention='counterclockwise', custom_xtick_labels=None, custom_ytick_labels=None, cbar_ticks=None, show_tickmarkers=False, extend=None, invRot=True, sub=111, reuse_axes=False, margins=None, hold=False, remove_dip=False, remove_mono=False, gal_cut=0, **kwargs)` | display | excluded |
-| `healpy.npix2nside` | `(npix)` | 01 / test_pixelfunc, test_sphtfunc | pending |
-| `healpy.npix2order` | `(npix)` | 01 / test_pixelfunc, test_sphtfunc | pending |
-| `healpy.nside2npix` | `(nside)` | 01 / test_pixelfunc, test_sphtfunc | pending |
-| `healpy.nside2order` | `(nside)` | 01 / test_pixelfunc, test_sphtfunc | pending |
+| `healpy.npix2nside` | `(npix)` | 01 / test_pixelfunc, test_sphtfunc | partial |
+| `healpy.npix2order` | `(npix)` | 01 / test_pixelfunc, test_sphtfunc | partial |
+| `healpy.nside2npix` | `(nside)` | 01 / test_pixelfunc, test_sphtfunc | partial |
+| `healpy.nside2order` | `(nside)` | 01 / test_pixelfunc, test_sphtfunc | partial |
 | `healpy.nside2pixarea` | `(nside, degrees=False)` | 08 / test_pixelfunc | pending |
 | `healpy.nside2resol` | `(nside, arcmin=False)` | 08 / test_pixelfunc | pending |
-| `healpy.order2npix` | `(order)` | 01 / test_pixelfunc, test_sphtfunc | pending |
-| `healpy.order2nside` | `(order)` | 01 / test_pixelfunc, test_sphtfunc | pending |
+| `healpy.order2npix` | `(order)` | 01 / test_pixelfunc, test_sphtfunc | partial |
+| `healpy.order2nside` | `(order)` | 01 / test_pixelfunc, test_sphtfunc | partial |
 | `healpy.orthview` | `(map=None, fig=None, rot=None, coord=None, unit='', xsize=800, half_sky=False, title='Orthographic view', nest=False, min=None, max=None, flip='astro', remove_dip=False, remove_mono=False, gal_cut=0, format='%g', format2='%g', cbar=True, cmap=None, badcolor='gray', bgcolor='white', notext=False, norm=None, hold=False, margins=None, sub=None, reuse_axes=False, return_projected_map=False, alpha=None)` | display | excluded |
 | `healpy.pix2ang` | `(nside, ipix, nest=False, lonlat=False)` | 08 / test_pixelfunc | pending |
-| `healpy.pix2ring` | `(nside, pix, nest=False)` | 01 / test_pixelfunc, test_sphtfunc | pending |
+| `healpy.pix2ring` | `(nside, pix, nest=False)` | 01 / test_pixelfunc, test_sphtfunc | partial |
 | `healpy.pix2vec` | `(nside, ipix, nest=False)` | 08 / test_pixelfunc | pending |
 | `healpy.pix2xyf` | `(nside, ipix, nest=False)` | 08 / test_pixelfunc | pending |
 | `healpy.pixelfunc` | `module` | 13 / namespace review | pending |
@@ -173,22 +203,22 @@ specific 1.18.1 behaviors; they do not certify the full contract of each API:
 | `healpy.pixelfunc.get_interp_val` | `(m, theta, phi, nest=False, lonlat=False)` | 08 / test_pixelfunc | pending |
 | `healpy.pixelfunc.get_interp_weights` | `(nside, theta, phi=None, nest=False, lonlat=False)` | 08 / test_pixelfunc | pending |
 | `healpy.pixelfunc.get_map_size` | `(m)` | 09 / test_pixelfunc, test_query | pending |
-| `healpy.pixelfunc.get_min_valid_nside` | `(npix)` | 01 / test_pixelfunc, test_sphtfunc | pending |
+| `healpy.pixelfunc.get_min_valid_nside` | `(npix)` | 01 / test_pixelfunc, test_sphtfunc | partial |
 | `healpy.pixelfunc.get_nside` | `(m)` | 09 / test_pixelfunc, test_query | pending |
-| `healpy.pixelfunc.isnpixok` | `(npix)` | 01 / test_pixelfunc, test_sphtfunc | pending |
-| `healpy.pixelfunc.isnsideok` | `(nside, nest=False)` | 01 / test_pixelfunc, test_sphtfunc | pending |
+| `healpy.pixelfunc.isnpixok` | `(npix)` | 01 / test_pixelfunc, test_sphtfunc | partial |
+| `healpy.pixelfunc.isnsideok` | `(nside, nest=False)` | 01 / test_pixelfunc, test_sphtfunc | partial |
 | `healpy.pixelfunc.ma` | `(m, badval=-1.6375e+30, rtol=1e-05, atol=1e-08, copy=True)` | 09 / test_pixelfunc, test_query | pending |
 | `healpy.pixelfunc.maptype` | `(m)` | 09 / test_pixelfunc, test_query | pending |
 | `healpy.pixelfunc.mask_bad` | `(m, badval=-1.6375e+30, rtol=1e-05, atol=1e-08)` | 09 / test_pixelfunc, test_query | pending |
 | `healpy.pixelfunc.mask_good` | `(m, badval=-1.6375e+30, rtol=1e-05, atol=1e-08)` | 09 / test_pixelfunc, test_query | pending |
 | `healpy.pixelfunc.max_pixrad` | `(nside, degrees=False)` | 08 / test_pixelfunc | pending |
 | `healpy.pixelfunc.nest2ring` | `(nside, ipix)` | 08 / test_pixelfunc | pending |
-| `healpy.pixelfunc.npix2nside` | `(npix)` | 01 / test_pixelfunc, test_sphtfunc | pending |
-| `healpy.pixelfunc.nside2npix` | `(nside)` | 01 / test_pixelfunc, test_sphtfunc | pending |
-| `healpy.pixelfunc.nside2order` | `(nside)` | 01 / test_pixelfunc, test_sphtfunc | pending |
+| `healpy.pixelfunc.npix2nside` | `(npix)` | 01 / test_pixelfunc, test_sphtfunc | partial |
+| `healpy.pixelfunc.nside2npix` | `(nside)` | 01 / test_pixelfunc, test_sphtfunc | partial |
+| `healpy.pixelfunc.nside2order` | `(nside)` | 01 / test_pixelfunc, test_sphtfunc | partial |
 | `healpy.pixelfunc.nside2pixarea` | `(nside, degrees=False)` | 08 / test_pixelfunc | pending |
 | `healpy.pixelfunc.nside2resol` | `(nside, arcmin=False)` | 08 / test_pixelfunc | pending |
-| `healpy.pixelfunc.order2nside` | `(order)` | 01 / test_pixelfunc, test_sphtfunc | pending |
+| `healpy.pixelfunc.order2nside` | `(order)` | 01 / test_pixelfunc, test_sphtfunc | partial |
 | `healpy.pixelfunc.pix2ang` | `(nside, ipix, nest=False, lonlat=False)` | 08 / test_pixelfunc | pending |
 | `healpy.pixelfunc.pix2vec` | `(nside, ipix, nest=False)` | 08 / test_pixelfunc | pending |
 | `healpy.pixelfunc.remove_dipole` | `(m, nest=False, bad=-1.6375e+30, gal_cut=0, fitval=False, copy=True, verbose=True)` | 09 / test_pixelfunc, test_query | pending |
@@ -218,9 +248,9 @@ specific 1.18.1 behaviors; they do not certify the full contract of each API:
 | `healpy.remove_dipole` | `(m, nest=False, bad=-1.6375e+30, gal_cut=0, fitval=False, copy=True, verbose=True)` | 09 / test_pixelfunc, test_query | pending |
 | `healpy.remove_monopole` | `(m, nest=False, bad=-1.6375e+30, gal_cut=0, fitval=False, copy=True, verbose=True)` | 09 / test_pixelfunc, test_query | pending |
 | `healpy.reorder` | `(map_in, inp=None, out=None, r2n=None, n2r=None)` | 09 / test_pixelfunc, test_query | pending |
-| `healpy.resize_alm` | `(alm, lmax, mmax, lmax_out, mmax_out)` | 01 / test_pixelfunc, test_sphtfunc | pending |
+| `healpy.resize_alm` | `(alm, lmax, mmax, lmax_out, mmax_out)` | 01 / test_pixelfunc, test_sphtfunc | partial |
 | `healpy.ring2nest` | `(nside, ipix)` | 08 / test_pixelfunc | pending |
-| `healpy.ringinfo` | `(nside, ring)` | 01 / test_pixelfunc, test_sphtfunc | pending |
+| `healpy.ringinfo` | `(nside, ring)` | 01 / test_pixelfunc, test_sphtfunc | partial |
 | `healpy.rotate_alm` | `(alm, psi=0.0, theta=0.0, phi=0.0, matrix=None, lmax=None, mmax=None)` | 11 / test_rotator | pending |
 | `healpy.rotator` | `module` | 13 / namespace review | pending |
 | `healpy.rotator.Rotator` | `(rot=None, coord=None, inv=None, deg=True, eulertype='ZYX')` | 11 / test_rotator | pending |
@@ -233,7 +263,7 @@ specific 1.18.1 behaviors; they do not certify the full contract of each API:
 | `healpy.smoothalm` | `(alms, fwhm=0.0, sigma=None, beam_window=None, pol=True, mmax=None, verbose=True, inplace=True)` | 10 / test_sphtfunc | pending |
 | `healpy.smoothing` | `(map_in, fwhm=0.0, sigma=None, beam_window=None, pol=True, iter=3, lmax=None, mmax=None, use_weights=False, use_pixel_weights=False, datapath=None, verbose=True, nest=False)` | 10 / test_sphtfunc | pending |
 | `healpy.sphtfunc` | `module` | 13 / namespace review | pending |
-| `healpy.sphtfunc.Alm` | `()` | 01 / test_pixelfunc, test_sphtfunc | pending |
+| `healpy.sphtfunc.Alm` | `()` | 01 / test_pixelfunc, test_sphtfunc | partial |
 | `healpy.sphtfunc.alm2cl` | `(alms1, alms2=None, lmax=None, mmax=None, lmax_out=None, nspec=None)` | 10 / test_sphtfunc | pending |
 | `healpy.sphtfunc.alm2map` | `(alms, nside, lmax=None, mmax=None, pixwin=False, fwhm=0.0, sigma=None, pol=True, inplace=False, verbose=True)` | 04 / test_sphtfunc | pending |
 | `healpy.sphtfunc.alm2map_der1` | `(alm, nside, lmax=None, mmax=None)` | 06 / test_spinfunc | pending |
@@ -247,7 +277,7 @@ specific 1.18.1 behaviors; they do not certify the full contract of each API:
 | `healpy.sphtfunc.map2alm_lsq` | `(maps, lmax, mmax, pol=True, tol=1e-10, maxiter=20)` | 07 / test_sphtfunc | pending |
 | `healpy.sphtfunc.map2alm_spin` | `(maps, spin, lmax=None, mmax=None)` | 06 / test_spinfunc | pending |
 | `healpy.sphtfunc.pixwin` | `(nside, pol=False, lmax=None)` | 10 / test_sphtfunc | pending |
-| `healpy.sphtfunc.resize_alm` | `(alm, lmax, mmax, lmax_out, mmax_out)` | 01 / test_pixelfunc, test_sphtfunc | pending |
+| `healpy.sphtfunc.resize_alm` | `(alm, lmax, mmax, lmax_out, mmax_out)` | 01 / test_pixelfunc, test_sphtfunc | partial |
 | `healpy.sphtfunc.smoothalm` | `(alms, fwhm=0.0, sigma=None, beam_window=None, pol=True, mmax=None, verbose=True, inplace=True)` | 10 / test_sphtfunc | pending |
 | `healpy.sphtfunc.smoothing` | `(map_in, fwhm=0.0, sigma=None, beam_window=None, pol=True, iter=3, lmax=None, mmax=None, use_weights=False, use_pixel_weights=False, datapath=None, verbose=True, nest=False)` | 10 / test_sphtfunc | pending |
 | `healpy.sphtfunc.synalm` | `(cls, lmax=None, mmax=None, new=False, verbose=True)` | 10 / test_sphtfunc | pending |

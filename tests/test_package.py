@@ -28,3 +28,24 @@ assert jax.config.jax_enable_x64 == before
     env = os.environ.copy()
     env["PYTHONPATH"] = str(source)
     subprocess.run([sys.executable, "-c", script], env=env, check=True)
+
+
+def test_geometry_requires_x64_without_changing_setting():
+    """Geometry rejects disabled x64 rather than silently narrowing indices."""
+    source = Path(__file__).resolve().parents[1] / "src"
+    script = """
+import jax
+import jax_healpix as hp
+assert not jax.config.jax_enable_x64
+try:
+    hp.pix2ring(1, [0])
+except RuntimeError as error:
+    assert 'JAX_ENABLE_X64=1' in str(error)
+else:
+    raise AssertionError('geometry must require x64')
+assert not jax.config.jax_enable_x64
+"""
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(source)
+    env["JAX_ENABLE_X64"] = "0"
+    subprocess.run([sys.executable, "-c", script], env=env, check=True)
