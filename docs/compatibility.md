@@ -95,6 +95,14 @@ requested. The following differences are known:
 - GPU, qualified production threading, actual compilation counts and per-call
   peak memory have not been measured. See the [benchmark records](../benchmarks/README.md).
 
+## Step 02 internal operators
+
+The [longitude operators](longitude.md) implement internal unweighted Fourier
+stages, not healpy public names. Their small-resolution FP64 outputs are checked
+against direct sums and DUCC; FP32 is checked separately. Full spherical
+transforms and their healpy compatibility remain pending step 04. The user
+deferred the outstanding step 00 and 01 qualification while this work proceeds.
+
 | Reference name | Signature / kind | Owner (roadmap / tests) | Status |
 |---|---|---|---|
 | `healpy.Alm` | `()` | 01 / test_pixelfunc, test_sphtfunc | partial |

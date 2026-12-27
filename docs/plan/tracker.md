@@ -10,13 +10,13 @@ each handoff. Obtain approval for code changes as required by [AGENTS.md](../../
 
 - [ ] [00 Reference harness](00-reference.md) — in progress; see below.
 - [ ] [01 Layout](01-layout.md) — implementation and initial comparisons complete; qualification remains open.
-- [ ] [02 Longitude](02-longitude.md) — blocked on 01.
-- [ ] [03 Latitude](03-latitude.md) — blocked on 01.
-- [ ] [04 Scalar SHT](04-scalar.md) — blocked on 02 and 03.
+- [x] [02 Longitude](02-longitude.md) — small-FP64 implementation and stage checks complete; 01 qualification deferred by user.
+- [ ] [03 Latitude](03-latitude.md) — ready under the user's deferral of 01 qualification.
+- [ ] [04 Scalar SHT](04-scalar.md) — needs 03.
 - [ ] [05 Scaling](05-scaling.md) — blocked on 04.
 - [ ] [06 Spin](06-spin.md) — needs 04 and the scaling design from 05.
 - [ ] [07 Analysis](07-analysis.md) — needs 04 and 06 for polarization.
-- [ ] [08 Pixels](08-pixels.md) — blocked on 01; can proceed alongside 02 and 03 afterward.
+- [ ] [08 Pixels](08-pixels.md) — ready under the user's deferral of 01 qualification; can proceed alongside 03.
 - [ ] [09 Maps and regions](09-maps.md) — blocked on 08.
 - [ ] [10 Spectra](10-spectra.md) — blocked on 06, 07 and 08.
 - [ ] [11 Rotation](11-rotation.md) — blocked on 06 and 08.
@@ -86,7 +86,7 @@ each handoff. Obtain approval for code changes as required by [AGENTS.md](../../
   step 01; see the [ledger](../compatibility.md) for known differences.
 - [ ] Complete performance qualification and instrumentation: actual JAX worker
   count, compilation count, peak live memory, GPU and production threading are
-  unmeasured. The documented layout has yet to be consumed by steps 02 and 03.
+  unmeasured. Step 02 consumes the documented layout; step 03 has yet to do so.
 
 The expanded geometry test checks every RING and NESTED pixel at NSIDE 32, 64,
 128, 256 and 512 against healpy; all 13 cases passed. The x64 one-thread full
@@ -106,6 +106,31 @@ updated raw samples are in [benchmarks/results](../../benchmarks/results).
 These CPU measurements do not establish performance parity: public host-to-host
 calls remain slower, actual JAX worker count is unknown, and GPU behavior has
 not been measured.
+
+## Step 02 detail
+
+- [x] Implement the unweighted, packed-real longitude operators using the step
+  01 ring geometry, batched equatorial FFTs and exact paired-cap FFTs. Record
+  the phase, axis and aliasing contract in [longitude.md](../longitude.md).
+- [x] Compare each direction with direct sums and DUCC, including shifted rings,
+  DC, Nyquist, impulses, sinusoids, and colliding orders above ring length.
+  Check the adjoint identity, JIT, batches, JVPs and reverse-mode gradients.
+- [x] Record separate 20-sample, one-thread CPU stage measurements for both
+  caps and equatorial rings, plus full-map measurements, at NSIDE 4, 8 and 16.
+  At these sizes, full-map JAX compilation rose from 0.088 to 0.226 seconds
+  for map-to-mode and from 0.146 to 0.438 seconds for mode-to-map. The NSIDE
+  16 warm device medians were 2.52 and 3.97 times DUCC respectively; the
+  compiled host-to-host ratios were 4.52 and 5.46. The [raw records](../../benchmarks/results)
+  include compilation, transfers and both regions. These small CPU cases are
+  not performance parity claims; actual JAX worker count, per-call peak live
+  memory, production threading and GPU behavior remain unmeasured.
+
+The cap implementation specializes each ring length while tracing. Scaling
+and bounded compilation remain work for step 05. The end-to-end impact on
+healpy-equivalent transforms can only be measured after step 04. The user
+explicitly deferred the remaining 00 and 01 work; the 02 checkmark does not
+qualify those steps. The x64 one-thread full suite passed 161 tests; a Meson
+install into a temporary prefix imported and exercised the longitude module.
 
 ## Evidence and deviations
 
@@ -145,9 +170,10 @@ not been measured.
 
 ## Next handoff
 
-Continue the per-entry reference contract audit and benchmark instrumentation.
-Resolve the step 01 compatibility and performance gaps, then consume the
-[layout contract](../layout.md) in steps 02 and 03. Use the specified conda
-Python and keep reference-only tests offline. Exclude NSIDE 3 from test cases
-as requested; other planned non-power-of-two RING cases are unchanged. The
-compatibility ledger records partial behavior, not full healpy compatibility.
+The user deferred pending steps 00 and 01. Next, implement step 03 against the
+[layout contract](../layout.md), or step 08 independently, after approval of
+the relevant plan. Keep the outstanding reference, instrumentation and
+compatibility work open. Use the specified conda Python and keep reference-only
+tests offline. Exclude NSIDE 3 from test cases as requested; other planned
+non-power-of-two RING cases are unchanged. The compatibility ledger records
+partial behavior, not full healpy compatibility.

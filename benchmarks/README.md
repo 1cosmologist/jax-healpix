@@ -92,3 +92,26 @@ The `ringinfo_jit_n*_threads*.json` files contain measurements after compiling
 the ring kernels. A second NSIDE 256 one-thread run records repeat variability.
 These records include raw samples; their reported thread settings do not
 establish JAX's actual worker count.
+
+## Longitude stages
+
+`longitude.py` independently checks and times JAX map-to-mode and
+mode-to-map operations against DUCC `map2leg` and `leg2map`. It measures all
+equatorial rings, both polar caps, and a full map separately. Regional wrappers
+use the same equal-length FFT kernels and scatter layout as the implementation,
+but accept compact inputs and omit full-map assembly. The full-map measurements
+use the production operators. Example:
+
+```sh
+JAX_ENABLE_X64=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+/Users/shamik/opt/cmbenv/mac-0.0.1/conda/bin/python benchmarks/longitude.py \
+  --nside 16 --threads 1 --samples 20 --output benchmarks/results/longitude_n16_threads1.json
+```
+
+The records include 20 synchronized samples, separate compile and transfer
+timings, DUCC host timings and candidate/reference ratios. The existing NSIDE
+4, 8 and 16 records are small FP64 cases with one-thread environment settings;
+they are useful for observing compilation growth, not for a production parity
+claim. JAX's actual worker count, compilation count, per-call peak live memory
+and GPU behavior remain unmeasured. End-to-end healpy transform impact cannot
+be measured until step 04 composes the spherical transform.
