@@ -1,0 +1,139 @@
+{
+  "complete": true,
+  "metadata": {
+    "recorded_at_utc": "2026-12-27T09:15:08.114101+00:00",
+    "runner_sha256": "de4f2a7fde3c1c8a71de9976b04a7d8c7112e4b4ad38d085d3b7dec96b65904b",
+    "nside": 256,
+    "lmax": 767,
+    "mmax": 767,
+    "npix": 786432,
+    "batch_size": 1,
+    "requested_samples": 20,
+    "pixel_samples": 100000,
+    "max_memory_gib": 4.0,
+    "selected_cases": [
+      "alm2map_scalar"
+    ],
+    "precision": "float64/complex128",
+    "seed": 1729,
+    "threads": 1,
+    "thread_environment": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": null
+    },
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "cpu": "Apple M1 Max",
+    "logical_cpus": 10,
+    "graphics_adapters": [
+      "Apple M1 Max"
+    ],
+    "jax_backend": "cpu",
+    "jax_devices": [
+      "TFRT_CPU_0"
+    ],
+    "gpu_driver": "not queried",
+    "versions": {
+      "python": "3.12.10",
+      "healpy": "1.18.1",
+      "ducc0": "0.37.1",
+      "numpy": "2.2.5",
+      "scipy": "1.15.2",
+      "jax": "0.9.0.1",
+      "jaxlib": "0.9.0.1"
+    },
+    "estimated_working_set_bytes": 1083341824,
+    "setup_seconds": 0.037382166,
+    "ducc_geometry_seconds": 0.0002175,
+    "peak_rss_note": "Process-wide high-water RSS, not isolated per-call live allocation.",
+    "comparison_note": "Reference-only CPU timings; no JAX candidate, compilation, or transfers measured."
+  },
+  "results": [
+    {
+      "case": "alm2map_scalar",
+      "library": "healpy",
+      "items": 786432,
+      "verified_max_abs_difference": 4.780815743288258e-09,
+      "reference_peak_abs": 1454.0609835483551,
+      "relative_l2_difference": 6.176060956310288e-14,
+      "worst_index": [
+        0
+      ],
+      "first_seconds": 0.051205833000000006,
+      "warmups": 3,
+      "samples_seconds": [
+        0.049770666000000005,
+        0.050722375,
+        0.04933225,
+        0.050578334,
+        0.049953625,
+        0.050970208,
+        0.050154333,
+        0.051554958000000005,
+        0.051036834,
+        0.050741875000000006,
+        0.050566459,
+        0.050308500000000006,
+        0.049432250000000004,
+        0.050110333,
+        0.051309625000000005,
+        0.050997708,
+        0.050906167,
+        0.051414917000000004,
+        0.05145608300000001,
+        0.051132583
+      ],
+      "median_seconds": 0.050732125,
+      "p95_seconds": 0.05146102675000001,
+      "throughput_items_per_second": 15501656.987559658,
+      "process_peak_rss_bytes_after": 300957696,
+      "plan_seconds": null,
+      "compilation_seconds": null,
+      "compilation_count": 0,
+      "transfer_seconds": 0.0
+    },
+    {
+      "case": "alm2map_scalar",
+      "library": "ducc0",
+      "items": 786432,
+      "verified_max_abs_difference": 4.780815743288258e-09,
+      "reference_peak_abs": 1454.0609835483551,
+      "relative_l2_difference": 6.176060956310288e-14,
+      "worst_index": [
+        0
+      ],
+      "first_seconds": 0.047857625,
+      "warmups": 3,
+      "samples_seconds": [
+        0.050018458,
+        0.047268042,
+        0.046614375,
+        0.047735291000000006,
+        0.049372875000000004,
+        0.047775958,
+        0.047929542000000006,
+        0.047739833,
+        0.047334791,
+        0.05051875,
+        0.046854583000000005,
+        0.047129208000000006,
+        0.049929083000000006,
+        0.046556458,
+        0.049937792,
+        0.050056541,
+        0.049538291000000005,
+        0.0473425,
+        0.049958792,
+        0.048236542
+      ],
+      "median_seconds": 0.04785275,
+      "p95_seconds": 0.050079651450000005,
+      "throughput_items_per_second": 16434415.994901024,
+      "process_peak_rss_bytes_after": 307429376,
+      "plan_seconds": null,
+      "compilation_seconds": null,
+      "compilation_count": 0,
+      "transfer_seconds": 0.0
+    }
+  ]
+}

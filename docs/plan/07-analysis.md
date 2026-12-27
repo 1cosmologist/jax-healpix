@@ -1,0 +1,9 @@
+# 07 · Complete map analysis
+
+**Needs 04 and 06.** Deliver each slice independently for scalar and polarized maps. Use test_sphtfunc.py and test_pixelweights.py.
+
+1. Normalize masked and UNSEEN input, apply gal_cut with matching latitude boundaries and preserve caller data. For A = S*W start with a = A x and repeat a ← a + A(x − S a) exactly iter times, default three. Match reference treatment of masked pixels during residual updates. Use a compiled loop. Compare iterations 0, 1 and 3, default calls, component-specific masks and cuts against healpy.
+2. Load ring corrections on host, add one, reflect by ring and include pixel area exactly once. Decode full pixel corrections using documented symmetry and verify expansion independently. Honor datapath, incompatible flags and missing-file behavior. Enforce zero refinements for full weights. Test uniform, ring and pixel paths on the same skies with a local checksummed weight file. Include a missing-data test. Leave full-weight parity pending if data is unavailable.
+3. Implement map2alm_lsq with matrix-free JAX LSQR. Pack m=0 real then √2-scaled real/imaginary parts for m>0. Use unweighted S* in this basis and the uniform analysis initial guess. Match tol, maxiter, relative residual and iteration count semantics. Validate against healpy and a tiny dense least-squares solution, including noisy, zero, rank-deficient and iteration-limited cases. Compare fitted maps when coefficients are nonunique.
+
+**Exit** — Run masked, polarized, gal_cut and LSQR regressions. Verify JIT and gradients through fixed iterations. Document differentiation limits of dynamic stopping. Benchmark healpy map2alm for each weighting and iteration choice and map2alm_lsq at matched tolerance, reporting iterations and data loading separately. Keep file access outside traces.

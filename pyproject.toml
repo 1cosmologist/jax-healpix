@@ -1,0 +1,18 @@
+[build-system]
+requires = ["meson-python>=0.16"]
+build-backend = "mesonpy"
+
+[project]
+name = "jax-healpix"
+dynamic = ["version"]
+description = "JAX-native HEALPix functionality"
+requires-python = ">=3.12"
+dependencies = ["jax>=0.9"]
+
+[project.optional-dependencies]
+test = ["pytest>=9"]
+reference = ["healpy==1.18.1", "ducc0==0.37.1", "scipy>=1.15"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
