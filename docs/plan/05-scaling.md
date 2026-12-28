@@ -1,8 +1,9 @@
 # 05 · Optimize the scalar transform one change at a time
 
-P0 through F4 below describe the original experiment sequence. See the
-[round one review](05c-optimization-review.md) for outcomes and the next
-experiments. [Step 04](04-scalar.md) established the composed scalar baseline.
+**Next** — Run [E1–E3](05d-cpu.md) in priority order before expanding Q1.
+[Step 04](04-scalar.md) established the composed scalar baseline.
+The [round one review](05c-optimization-review.md) covers the earlier
+P0 through F4 experiments. The stage costs below describe that earlier baseline.
 
 ## What costs time
 
@@ -44,9 +45,9 @@ Do not add their times to estimate a full call.
 1. Read [AGENTS.md](../../AGENTS.md), [validation](validation.md) and the
    first open [queue item](tracker.md#optimization-queue). Describe that
    change and obtain approval before writing code. Preserve local work.
-2. Run **P0** once. Then take [L1–L7](05a-latitude.md) in order, followed
-   by [F1–F4](05b-longitude.md), [04](04-scalar.md) and **Q1**. Latitude
-   and longitude share the baseline and can be investigated independently.
+2. Start with E1. Record each decision before proceeding to E2 and E3.
+   Keep the [latitude](05a-latitude.md) and [longitude](05b-longitude.md)
+   experiments as controls and retain their numerical prerequisites.
    L6 depends on a passing L5 and F4 on a passing F3. If either prerequisite
    fails, record the failure, retain the verified path and skip its dependent
    experiment. Keep other work moving.

@@ -13,7 +13,7 @@ each handoff. Obtain approval for code changes as required by [AGENTS.md](../../
 - [x] [02 Longitude](02-longitude.md) — small-FP64 implementation and stage checks complete; 01 qualification deferred by user.
 - [x] [03 Latitude](03-latitude.md) — FP64 stage checks complete; scaling and full-transform qualification remain open.
 - [x] [04 Scalar SHT](04-scalar.md) — scalar integration and baseline complete; see below.
-- [ ] [05 Scaling](05-scaling.md) — first round closed, final qualification needs 04.
+- [ ] [05 Scaling](05-scaling.md) — Step 04 complete. Run [E1–E3](05d-cpu.md) before full qualification.
 - [ ] [06 Spin](06-spin.md) — needs 04 and the scaling design from 05.
 - [ ] [07 Analysis](07-analysis.md) — needs 04 and 06 for polarization.
 - [ ] [08 Pixels](08-pixels.md) — all slices implemented; boundary-tie compatibility and performance qualification remain open.
@@ -308,12 +308,17 @@ beside each completed item. A completed experiment does not certify parity.
 - [x] [F3](05b-longitude.md#f3-verify-one-bluestein-transform) Evaluate a single Bluestein transform; a large shifted synthesis case failed the strict elementwise check, as did the exact control. [Evidence](../../benchmarks/results/f3_bluestein/README.md).
 - [x] [F4](05b-longitude.md#f4-batch-the-caps) Skipped because the F3 strict numerical prerequisite failed; no bucketed-cap candidate was implemented. [Failure fixture](../../benchmarks/results/f3_bluestein/README.md#large-ring-failure).
 - [x] [04](04-scalar.md) Integrate verified variants and record the chosen paths. [Composed evidence](../../benchmarks/results/s4_scalar/README.md).
+- [x] Record the [NSIDE 2048 CPU diagnostic](../../benchmarks/results/s4_n2048_threads10/README.md). Public analysis warm timing was interrupted.
+- [ ] [E1](05d-cpu.md#e1-parallelize-independent-order-blocks) Batch independent order blocks on one JAX CPU device.
+- [ ] [E2](05d-cpu.md#e2-improve-recurrence-locality) Reduce recurrence state traffic and measure CPU seconds.
+- [ ] [E3](05d-cpu.md#e3-balance-orders-across-logical-cpu-devices) Compare balanced sharding on 1, 2, 4, 8 and 10 devices.
 - [ ] [Q1](05-scaling.md#q1-qualify-the-composed-transform) Qualify accuracy, speed and memory.
 
 ## Next handoff
 
-Pending steps 00 and 01 remain deferred. Step 04 has established a composed
-scalar baseline. Follow the [optimization review](05c-optimization-review.md)
+Start [E1](05d-cpu.md#e1-parallelize-independent-order-blocks) at NSIDE 128
+and 256. Keep E2 and E3 separate so their effects can be measured.
+Pending steps 00 and 01 remain deferred. Keep the [optimization review](05c-optimization-review.md)
 for gradient memory, numerical follow-up, GPU profiling and Q1. Step 08's
 implementation and its open compatibility and qualification work are above. Keep the outstanding
 reference, instrumentation and compatibility work open. Use the specified

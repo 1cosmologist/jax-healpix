@@ -1,0 +1,13 @@
+{"variant": "public", "direction": "synthesis", "peak_bytes": 183746560, "stage": "setup", "nside": 2048, "lmax": 6143, "mmax": 6143, "seed": 1729, "cpus": 10, "pool": 10, "devices": "[CpuDevice(id=0)]", "versions": ["0.9.0.1", "1.18.1", "0.37.1"], "env": {"OMP_NUM_THREADS": "10", "DUCC0_NUM_THREADS": "10", "XLA_FLAGS": null, "OPENBLAS_NUM_THREADS": "1", "OMP_WAIT_POLICY": "PASSIVE"}}
+{"variant": "public", "direction": "synthesis", "peak_bytes": 1210793984, "stage": "healpy_first", "seconds": 2.056195166078396, "cpu_seconds": 18.271573999999998, "cores": 8.886108819547415}
+{"variant": "public", "direction": "synthesis", "peak_bytes": 1215578112, "stage": "healpy_warm", "seconds": 2.128029916086234, "cpu_seconds": 18.699279999999998, "cores": 8.787132106860028}
+{"variant": "public", "direction": "synthesis", "peak_bytes": 2426028032, "stage": "ducc_first", "seconds": 1.9599243339616805, "cpu_seconds": 17.623385, "cores": 8.991870091421887}
+{"variant": "public", "direction": "synthesis", "peak_bytes": 2426191872, "stage": "ducc_warm", "seconds": 1.9643078749068081, "cpu_seconds": 17.762848999999996, "cores": 9.04280292662509}
+{"variant": "public", "direction": "synthesis", "peak_bytes": 2426191872, "stage": "ducc_error", "rel": 4.87125377401359e-13, "scaled_max": 9.065621891833066e-11, "passed": true}
+{"variant": "public", "direction": "synthesis", "peak_bytes": 2863366144, "stage": "lower", "seconds": 17.28383325005416, "cpu_seconds": 17.491584000000003, "cores": 1.0120199464401332}
+{"variant": "public", "direction": "synthesis", "peak_bytes": 8667529216, "stage": "compile", "seconds": 72.66870100004598, "cpu_seconds": 191.06139100000001, "cores": 2.629211591382088}
+{"variant": "public", "direction": "synthesis", "peak_bytes": 10038722560, "stage": "memory", "temp_bytes": 2906317128}
+{"variant": "public", "direction": "synthesis", "peak_bytes": 13348175872, "stage": "first", "seconds": 486.1275438750163, "cpu_seconds": 2135.104795, "cores": 4.392067106464836}
+{"variant": "public", "direction": "synthesis", "peak_bytes": 13360529408, "stage": "first_error", "rel": 1.0523672255048089e-12, "scaled_max": 2.6314645728460303e-11, "passed": true}
+{"variant": "public", "direction": "synthesis", "peak_bytes": 13692452864, "stage": "warm", "seconds": 469.5663568750024, "cpu_seconds": 2092.643986, "cores": 4.456545822249054}
+{"variant": "public", "direction": "synthesis", "peak_bytes": 13692452864, "stage": "warm_error", "rel": 1.0523672255048089e-12, "scaled_max": 2.6314645728460303e-11, "passed": true}

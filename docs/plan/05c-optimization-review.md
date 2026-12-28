@@ -74,7 +74,11 @@ high-precision references before accepting either algorithm.
 
 L6 and F4 were skipped. Neither has a measured performance result.
 
-## Next round
+## Follow-up work
+
+The [NSIDE 2048 assessment and E1–E3 plan](05d-cpu.md) supersede the
+ordering below. These checks remain open. Use the new CPU experiments to
+select candidates for larger composed benchmarks.
 
 1. **Extend the composed baseline.** Step 04 recorded its inputs, versions,
    path choices and raw samples. After memory preflight repeat at N=256 and

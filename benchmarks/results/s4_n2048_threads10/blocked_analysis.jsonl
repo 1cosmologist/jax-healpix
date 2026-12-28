@@ -1,0 +1,13 @@
+{"variant": "blocked", "direction": "analysis", "peak_bytes": 182304768, "stage": "setup", "nside": 2048, "lmax": 6143, "mmax": 6143, "seed": 1729, "cpus": 10, "pool": 10, "devices": "[CpuDevice(id=0)]", "versions": ["0.9.0.1", "1.18.1", "0.37.1"], "env": {"OMP_NUM_THREADS": "10", "DUCC0_NUM_THREADS": "10", "XLA_FLAGS": null, "OPENBLAS_NUM_THREADS": "1", "OMP_WAIT_POLICY": "PASSIVE"}}
+{"variant": "blocked", "direction": "analysis", "peak_bytes": 1613365248, "stage": "healpy_first", "seconds": 3.077961624949239, "cpu_seconds": 26.877067, "cores": 8.732099445990738}
+{"variant": "blocked", "direction": "analysis", "peak_bytes": 1620279296, "stage": "healpy_warm", "seconds": 3.1671697091078386, "cpu_seconds": 27.607454999999998, "cores": 8.716758979037076}
+{"variant": "blocked", "direction": "analysis", "peak_bytes": 2428076032, "stage": "ducc_first", "seconds": 1.7115972089814022, "cpu_seconds": 15.001793, "cores": 8.764791693559607}
+{"variant": "blocked", "direction": "analysis", "peak_bytes": 2730196992, "stage": "ducc_warm", "seconds": 1.729333332972601, "cpu_seconds": 15.190367000000009, "cores": 8.78394391085312}
+{"variant": "blocked", "direction": "analysis", "peak_bytes": 2730196992, "stage": "ducc_error", "rel": 5.945577523546521e-13, "scaled_max": 1.5518967709345264e-11, "passed": true}
+{"variant": "blocked", "direction": "analysis", "peak_bytes": 2730196992, "stage": "lower", "seconds": 10.224232791922987, "cpu_seconds": 10.375963000000013, "cores": 1.0148402536566745}
+{"variant": "blocked", "direction": "analysis", "peak_bytes": 5581963264, "stage": "compile", "seconds": 29.15554683294613, "cpu_seconds": 115.58559900000002, "cores": 3.9644462737151223}
+{"variant": "blocked", "direction": "analysis", "peak_bytes": 5581963264, "stage": "memory", "temp_bytes": 1627870664}
+{"variant": "blocked", "direction": "analysis", "peak_bytes": 7439728640, "stage": "first", "seconds": 321.9039866660023, "cpu_seconds": 891.9771579999999, "cores": 2.7709416315042037}
+{"variant": "blocked", "direction": "analysis", "peak_bytes": 7609286656, "stage": "first_error", "rel": 1.0598466189569576e-12, "scaled_max": 4.6935624238499314e-11, "passed": true}
+{"variant": "blocked", "direction": "analysis", "peak_bytes": 7841234944, "stage": "warm", "seconds": 318.82532525004353, "cpu_seconds": 889.4960820000001, "cores": 2.789916645744498}
+{"variant": "blocked", "direction": "analysis", "peak_bytes": 7841234944, "stage": "warm_error", "rel": 1.0598466175570483e-12, "scaled_max": 4.6935624238499314e-11, "passed": true}

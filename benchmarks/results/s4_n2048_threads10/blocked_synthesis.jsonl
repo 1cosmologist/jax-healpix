@@ -1,0 +1,13 @@
+{"variant": "blocked", "direction": "synthesis", "peak_bytes": 182829056, "stage": "setup", "nside": 2048, "lmax": 6143, "mmax": 6143, "seed": 1729, "cpus": 10, "pool": 10, "devices": "[CpuDevice(id=0)]", "versions": ["0.9.0.1", "1.18.1", "0.37.1"], "env": {"OMP_NUM_THREADS": "10", "DUCC0_NUM_THREADS": "10", "XLA_FLAGS": null, "OPENBLAS_NUM_THREADS": "1", "OMP_WAIT_POLICY": "PASSIVE"}}
+{"variant": "blocked", "direction": "synthesis", "peak_bytes": 1211056128, "stage": "healpy_first", "seconds": 1.9552799579687417, "cpu_seconds": 17.41454, "cores": 8.906417686647407}
+{"variant": "blocked", "direction": "synthesis", "peak_bytes": 1216315392, "stage": "healpy_warm", "seconds": 2.0150952499825507, "cpu_seconds": 17.886003000000002, "cores": 8.876008714801388}
+{"variant": "blocked", "direction": "synthesis", "peak_bytes": 2427387904, "stage": "ducc_first", "seconds": 1.8717912920983508, "cpu_seconds": 16.622285000000005, "cores": 8.880415818884261}
+{"variant": "blocked", "direction": "synthesis", "peak_bytes": 2427551744, "stage": "ducc_warm", "seconds": 1.8464099580887705, "cpu_seconds": 16.659339000000003, "cores": 9.022556950052511}
+{"variant": "blocked", "direction": "synthesis", "peak_bytes": 2427551744, "stage": "ducc_error", "rel": 4.87125377401359e-13, "scaled_max": 9.065621891833066e-11, "passed": true}
+{"variant": "blocked", "direction": "synthesis", "peak_bytes": 2860072960, "stage": "lower", "seconds": 16.453812208026648, "cpu_seconds": 16.670271, "cores": 1.0131555404447705}
+{"variant": "blocked", "direction": "synthesis", "peak_bytes": 8584675328, "stage": "compile", "seconds": 68.31021129200235, "cpu_seconds": 184.06519199999997, "cores": 2.694548714147368}
+{"variant": "blocked", "direction": "synthesis", "peak_bytes": 10002710528, "stage": "memory", "temp_bytes": 2906317648}
+{"variant": "blocked", "direction": "synthesis", "peak_bytes": 13273677824, "stage": "first", "seconds": 400.14343799999915, "cpu_seconds": 1095.910235, "cores": 2.738793469855683}
+{"variant": "blocked", "direction": "synthesis", "peak_bytes": 13273677824, "stage": "first_error", "rel": 1.0523672255048089e-12, "scaled_max": 2.6314645728460303e-11, "passed": true}
+{"variant": "blocked", "direction": "synthesis", "peak_bytes": 13273677824, "stage": "warm", "seconds": 373.1784922090592, "cpu_seconds": 1062.972865, "cores": 2.8484301405143935}
+{"variant": "blocked", "direction": "synthesis", "peak_bytes": 13273677824, "stage": "warm_error", "rel": 1.0523672255048089e-12, "scaled_max": 2.6314645728460303e-11, "passed": true}

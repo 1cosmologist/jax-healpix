@@ -1,0 +1,11 @@
+{"variant": "public", "direction": "analysis", "peak_bytes": 179208192, "stage": "setup", "nside": 2048, "lmax": 6143, "mmax": 6143, "seed": 1729, "cpus": 10, "pool": 10, "devices": "[CpuDevice(id=0)]", "versions": ["0.9.0.1", "1.18.1", "0.37.1"], "env": {"OMP_NUM_THREADS": "10", "DUCC0_NUM_THREADS": "10", "XLA_FLAGS": null, "OPENBLAS_NUM_THREADS": "1", "OMP_WAIT_POLICY": "PASSIVE"}}
+{"variant": "public", "direction": "analysis", "peak_bytes": 1611284480, "stage": "healpy_first", "seconds": 2.9694933749269694, "cpu_seconds": 27.655951, "cores": 9.313356693607764}
+{"variant": "public", "direction": "analysis", "peak_bytes": 1612496896, "stage": "healpy_warm", "seconds": 2.9888579580001533, "cpu_seconds": 28.070552000000003, "cores": 9.391731689645775}
+{"variant": "public", "direction": "analysis", "peak_bytes": 2421342208, "stage": "ducc_first", "seconds": 1.6002913339762017, "cpu_seconds": 15.113659999999996, "cores": 9.444317843331365}
+{"variant": "public", "direction": "analysis", "peak_bytes": 2723545088, "stage": "ducc_warm", "seconds": 1.623777374974452, "cpu_seconds": 15.089480999999992, "cores": 9.292826241181865}
+{"variant": "public", "direction": "analysis", "peak_bytes": 2723545088, "stage": "ducc_error", "rel": 5.945577523546521e-13, "scaled_max": 1.5518967709345264e-11, "passed": true}
+{"variant": "public", "direction": "analysis", "peak_bytes": 2723545088, "stage": "lower", "seconds": 9.85601674998179, "cpu_seconds": 10.016863, "cores": 1.016319599905155}
+{"variant": "public", "direction": "analysis", "peak_bytes": 5481529344, "stage": "compile", "seconds": 28.584519332973287, "cpu_seconds": 116.32443300000001, "cores": 4.069490609408833}
+{"variant": "public", "direction": "analysis", "peak_bytes": 5592612864, "stage": "memory", "temp_bytes": 1628116160}
+{"variant": "public", "direction": "analysis", "peak_bytes": 7488831488, "stage": "first", "seconds": 428.5941655409988, "cpu_seconds": 1696.437754, "cores": 3.9581447681599875}
+{"variant": "public", "direction": "analysis", "peak_bytes": 7524073472, "stage": "first_error", "rel": 1.0598466189569576e-12, "scaled_max": 4.6935624238499314e-11, "passed": true}

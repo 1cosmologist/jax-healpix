@@ -4,10 +4,11 @@ Build a JAX implementation that can replace `import healpy as hp` with `import j
 
 See the [task tracker](tracker.md) for current progress and handoff notes.
 
-**Current priority** — Qualify the composed scalar baseline under
-[Q1](05-scaling.md#q1-qualify-the-composed-transform). [Step 08](08-pixels.md)
-has an implementation with qualification open. The [optimization review](05c-optimization-review.md)
-records open numerical issues and next measurements.
+**Current priority** — Follow the [CPU assessment and experiments](05d-cpu.md)
+in order. First parallelize independent order blocks, then improve recurrence
+locality, then test balanced CPU sharding. Review the results before choosing
+the Step 06 execution strategy. [Q1](05-scaling.md#q1-qualify-the-composed-transform)
+and [Step 08](08-pixels.md) qualification remain open.
 
 ## What to build first
 
