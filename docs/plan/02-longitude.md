@@ -1,5 +1,9 @@
 # 02 · Exact longitude transforms
 
+The initial implementation is the accuracy reference. For the next work use
+the [priority queue](05-scaling.md) and [longitude tasks](05b-longitude.md).
+Keep the [operator contract](../longitude.md) fixed across implementations.
+
 **Needs 01.** Deliver internal map-to-mode and mode-to-map kernels with final axes ring and nonnegative m. No quadrature weights here.
 
 1. For a ring of length n use the unnormalized forward DFT at bin m modulo n times exp(−i m φ₀). For the reverse apply the opposite phase, accumulate signed modes into bins modulo n, and compensate inverse FFT normalization. Include negative modes by conjugation for a real field. Count m=0 once. Preserve collisions, including Nyquist.

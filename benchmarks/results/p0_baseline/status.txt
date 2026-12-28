@@ -1,0 +1,23 @@
+ M README.md
+ M benchmarks/README.md
+ M docs/compatibility.md
+ M docs/plan/02-longitude.md
+ M docs/plan/03-latitude.md
+ M docs/plan/04-scalar.md
+ M docs/plan/05-scaling.md
+ M docs/plan/README.md
+ M docs/plan/tracker.md
+ M meson.build
+?? benchmarks/latitude.py
+?? benchmarks/results/latitude_n128_threads1.json
+?? benchmarks/results/latitude_n256_threads1.json
+?? benchmarks/results/latitude_n512_threads1_accuracy.json
+?? benchmarks/results/latitude_vectorization_ab_threads1.json
+?? benchmarks/results/latitude_vectorized_n256_threads1.json
+?? benchmarks/results/latitude_vectorized_n512_threads1.json
+?? benchmarks/results/latitude_vectorized_n512_threads1_accuracy.json
+?? docs/latitude.md
+?? docs/plan/05a-latitude.md
+?? docs/plan/05b-longitude.md
+?? src/jax_healpix/_latitude.py
+?? tests/test_latitude.py

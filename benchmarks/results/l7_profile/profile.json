@@ -1,0 +1,79 @@
+{
+  "nside": 128,
+  "lmax": 383,
+  "mmax": 383,
+  "seed": 1729,
+  "candidate_block_size": 128,
+  "jax": "0.9.0.1",
+  "ducc": "0.37.1",
+  "numpy": "2.2.5",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "backend": "cpu",
+  "devices": [
+    "TFRT_CPU_0"
+  ],
+  "thread_environment": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "XLA_FLAGS": null
+  },
+  "note": "Trace calls are instrumented; use independent benchmark records for timings. Compiler buffers are not peak live memory.",
+  "workloads": {
+    "control_synthesis": {
+      "relative_l2": 2.0834456523602e-13,
+      "peak_scaled_max_abs": 3.6307059163892845e-12,
+      "lowering_seconds": 0.08999554200000001,
+      "compilation_seconds": 0.145112916,
+      "first_execution_seconds": 0.22241254200000002,
+      "compiled_memory_bytes": {
+        "argument_size_in_bytes": 1182720,
+        "output_size_in_bytes": 3139584,
+        "alias_size_in_bytes": 0,
+        "temp_size_in_bytes": 7891272,
+        "generated_code_size_in_bytes": 0
+      }
+    },
+    "control_transpose": {
+      "relative_l2": 1.6749231131513258e-13,
+      "peak_scaled_max_abs": 9.00192308483549e-13,
+      "lowering_seconds": 0.053119459,
+      "compilation_seconds": 0.113925125,
+      "first_execution_seconds": 0.14296250000000002,
+      "compiled_memory_bytes": {
+        "argument_size_in_bytes": 3139584,
+        "output_size_in_bytes": 1182720,
+        "alias_size_in_bytes": 0,
+        "temp_size_in_bytes": 8719104,
+        "generated_code_size_in_bytes": 0
+      }
+    },
+    "candidate_synthesis": {
+      "relative_l2": 2.0834456523602e-13,
+      "peak_scaled_max_abs": 3.6307059163892845e-12,
+      "lowering_seconds": 0.105515833,
+      "compilation_seconds": 0.16442925,
+      "first_execution_seconds": 0.137934,
+      "compiled_memory_bytes": {
+        "argument_size_in_bytes": 1182720,
+        "output_size_in_bytes": 3139584,
+        "alias_size_in_bytes": 0,
+        "temp_size_in_bytes": 6696400,
+        "generated_code_size_in_bytes": 0
+      }
+    },
+    "candidate_transpose": {
+      "relative_l2": 1.6749231131513258e-13,
+      "peak_scaled_max_abs": 9.00192308483549e-13,
+      "lowering_seconds": 0.087077417,
+      "compilation_seconds": 0.15772691700000002,
+      "first_execution_seconds": 0.131860334,
+      "compiled_memory_bytes": {
+        "argument_size_in_bytes": 3139584,
+        "output_size_in_bytes": 1182720,
+        "alias_size_in_bytes": 0,
+        "temp_size_in_bytes": 7479176,
+        "generated_code_size_in_bytes": 0
+      }
+    }
+  }
+}

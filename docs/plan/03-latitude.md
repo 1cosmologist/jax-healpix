@@ -1,5 +1,9 @@
 # 03 · Scalar Legendre transforms
 
+The initial implementation is the accuracy reference. For the next work use
+the [priority queue](05-scaling.md) and [latitude tasks](05a-latitude.md).
+Keep the [operator contract](../latitude.md) fixed across implementations.
+
 **Needs 01.** Deliver alm-to-ring-mode synthesis and its transpose for spin zero. Use the normalization of complex spherical harmonics at longitude zero.
 
 1. Start at λ₀₀ = 1/√(4π). Generate the diagonal from the previous diagonal with factor −sinθ √((2m+1)/(2m)), then λₘ₊₁,ₘ = cosθ √(2m+3) λₘₘ. For ℓ ≥ m+2 use A(ℓ,m) = √((4ℓ²−1)/(ℓ²−m²)) and λℓₘ = A(ℓ,m)[cosθ λℓ₋₁,ₘ − λℓ₋₂,ₘ/A(ℓ−1,m)].

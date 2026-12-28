@@ -100,7 +100,7 @@ mode-to-map operations against DUCC `map2leg` and `leg2map`. It measures all
 equatorial rings, both polar caps, and a full map separately. Regional wrappers
 use the same equal-length FFT kernels and scatter layout as the implementation,
 but accept compact inputs and omit full-map assembly. The full-map measurements
-use the production operators. Example:
+use the full operators with the selected FFT method. Example:
 
 ```sh
 JAX_ENABLE_X64=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
@@ -115,3 +115,76 @@ they are useful for observing compilation growth, not for a production parity
 claim. JAX's actual worker count, compilation count, per-call peak live memory
 and GPU behavior remain unmeasured. End-to-end healpy transform impact cannot
 be measured until step 04 composes the spherical transform.
+
+For the F1 comparison, use `--fft-method complex` for the original control or
+`--fft-method real` for the half-spectrum candidate, in separate fresh
+processes with the same NSIDE and sample count. The records include global,
+per-ring and (for analysis) per-order errors, theoretical complex spectrum
+bytes and compiler-reported buffer sizes. Spectrum bytes describe the summed
+ring spectra for a single map; compiler buffers are not peak live memory.
+Use `--region` and `--direction` to repeat a subset on the same seeded inputs;
+use `--mmax` to measure a truncated order range.
+`longitude_f1_gradients.py` additionally compares batched execution and input
+gradient buffers with the complex-FFT control.
+
+`longitude_plan.py` compares on-demand geometry with the explicit F2 phase
+table. Run `--variant control` and `--variant plan` in separate fresh
+processes. It records first setup, table transfer and resident bytes as well
+as stage timings against DUCC; `--mmax` selects truncated orders. The
+`longitude_plan_gradients.py` diagnostic compares batched values and input
+gradient buffers with and without the dynamic table.
+
+`bluestein.py` checks and times a single shifted ring against DUCC and the
+exact FFT. Use `--padding 1` or `--padding 2` for two convolution lengths.
+`bluestein_accuracy.py` reports strict elementwise failures as well as the
+large-output error metrics when diagnosing a ring that fails the timed runner.
+
+## Latitude stages
+
+`latitude.py` compares both unweighted scalar Legendre directions against
+DUCC `alm2leg` and `leg2alm` on all HEALPix rings, using seeded complex128
+inputs with L=M=3N−1. For example:
+
+```sh
+JAX_ENABLE_X64=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+/Users/shamik/opt/cmbenv/mac-0.0.1/conda/bin/python benchmarks/latitude.py \
+  --nside 256 --threads 1 --samples 5 --output benchmarks/results/latitude_vectorized_n256_threads1.json
+```
+
+Normal runs check outputs and retain synchronized raw samples, compilation,
+transfers and ratios. Use at least 20 samples, or five for expensive cases.
+For a comparison on identical project HEALPix angles, pass
+`--theta-source project --path general` and repeat with `--path paired`.
+The paired path derives its geometry internally; the general path accepts
+theta as an argument. Defaults retain the original DUCC-angle general path.
+`latitude_pairing_cost.py` times a single northern tile with one accumulator
+and with parity accumulators plus full-ring reconstruction. The timing
+difference combines both costs and is not an exclusive profile attribution.
+Use `--mmax` to benchmark a truncated order range and `--order-block-size`
+to select the experimental blocked latitude traversal; omit the latter for
+the rectangular control.
+Use `--scaling-fast-path` to measure conditional scale recovery. The separate
+`latitude_scaling_frequency.py` diagnostic counts branch decisions using
+instrumentation; do not use its execution time as a benchmark.
+`latitude_profile.py` records a separate warm CPU trace and optimized HLO for
+the paired rectangular control and the blocked conditional-scaling candidate;
+`summarize_latitude_profile.py` reports overlapping event durations without
+treating them as wall-time shares. `latitude_gradient_memory.py` compares
+input autodiff, whole-transform checkpointing and the explicit transpose, and
+also checks angle gradients. Its compiler buffers and process RSS high-water
+mark are not per-call peak live memory. Use `--compile-only` for larger
+shapes when execution would exceed the available memory budget.
+`--accuracy-only` performs one compiled call in each direction and records a
+single first execution and reference timing; these single calls are not a
+benchmark. Current runs checkpoint after each completed direction and set
+`complete` only after both pass. Records include global errors and, in runs
+produced by the current runner, maximum errors by ring and order for synthesis
+and by degree and order for the transpose. The runner records compiler-reported argument, output,
+temporary and generated-code sizes when available; these are not a measurement
+of peak live memory. JAX worker counts, true compilation counts, peak live
+memory, production threading and GPU behavior remain unmeasured. These stage
+comparisons cannot establish end-to-end healpy transform performance.
+The `latitude_n*` records predate the vectorized recurrence; the newer
+`latitude_vectorized_n*` records use the current implementation and default
+256-ring tile. The older timing records use 32-ring tiles, so those comparisons
+include the effects of tiling and the rescaling change as well as vectorization.

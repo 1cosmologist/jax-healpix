@@ -102,6 +102,30 @@ stages, not healpy public names. Their small-resolution FP64 outputs are checked
 against direct sums and DUCC; FP32 is checked separately. Full spherical
 transforms and their healpy compatibility remain pending step 04. The user
 deferred the outstanding step 00 and 01 qualification while this work proceeds.
+The F1 analysis path now defaults to a real FFT; synthesis retains the complex
+FFT. Both preserve the documented stage contract on the tested cases. See the
+[F1 evidence](../benchmarks/results/f1_real_fft/README.md) for accuracy and
+CPU measurements; GPU and composed healpy behavior remain unqualified.
+An optional internal F2 phase table reuses geometry without changing the tested
+stage conventions; it is passed explicitly and is not an automatic cache.
+The F3 Bluestein candidate is isolated from these operators: a strict
+large-ring synthesis comparison also fails for the exact-FFT control. F4 was
+skipped pending that numerical issue. See the [evidence](../benchmarks/results/f3_bluestein/README.md).
+
+## Step 03 internal operators
+
+The [latitude operators](latitude.md) are unweighted internal scalar stages,
+not healpy public names. They require complex128 and JAX x64. Their phase and
+packed layout are checked against SciPy and DUCC; they do not yet provide the
+public `alm2map` or `map2alm` behavior, which remains pending step 04. Stage
+performance and the remaining qualification limits are in the
+[tracker](plan/tracker.md).
+
+An arbitrary-angle single-mode diagnostic at degree 3071, order 0 found
+relative L2 error 1.99e-10 against DUCC near the pole, above the 1e-10
+qualification target. This does not establish an end-to-end healpy result;
+the [fixture and two-degree experiment](../benchmarks/results/l5_paired_recurrence/README.md)
+remain open for numerical follow-up.
 
 | Reference name | Signature / kind | Owner (roadmap / tests) | Status |
 |---|---|---|---|

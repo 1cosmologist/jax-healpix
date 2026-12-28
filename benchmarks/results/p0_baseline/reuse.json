@@ -1,0 +1,30 @@
+{
+  "latitude_synthesis": {
+    "python_traces": 1,
+    "relative_l2": [
+      2.0887337937646053e-13,
+      2.9884135219678975e-13
+    ]
+  },
+  "latitude_transpose": {
+    "python_traces": 1,
+    "relative_l2": [
+      1.6748603600951185e-13,
+      1.6589136079570874e-13
+    ]
+  },
+  "longitude_analysis": {
+    "python_traces": 1,
+    "relative_l2": [
+      2.436276252436771e-16,
+      2.3622118120414175e-16
+    ]
+  },
+  "longitude_synthesis": {
+    "python_traces": 1,
+    "relative_l2": [
+      2.462262903249681e-16,
+      2.4458996382329716e-16
+    ]
+  }
+}

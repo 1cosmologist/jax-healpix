@@ -11,9 +11,9 @@ each handoff. Obtain approval for code changes as required by [AGENTS.md](../../
 - [ ] [00 Reference harness](00-reference.md) — in progress; see below.
 - [ ] [01 Layout](01-layout.md) — implementation and initial comparisons complete; qualification remains open.
 - [x] [02 Longitude](02-longitude.md) — small-FP64 implementation and stage checks complete; 01 qualification deferred by user.
-- [ ] [03 Latitude](03-latitude.md) — ready under the user's deferral of 01 qualification.
-- [ ] [04 Scalar SHT](04-scalar.md) — needs 03.
-- [ ] [05 Scaling](05-scaling.md) — blocked on 04.
+- [x] [03 Latitude](03-latitude.md) — FP64 stage checks complete; scaling and full-transform qualification remain open.
+- [ ] [04 Scalar SHT](04-scalar.md) — ready, scheduled after stage experiments.
+- [ ] [05 Scaling](05-scaling.md) — stage work ready, final qualification needs 04.
 - [ ] [06 Spin](06-spin.md) — needs 04 and the scaling design from 05.
 - [ ] [07 Analysis](07-analysis.md) — needs 04 and 06 for polarization.
 - [ ] [08 Pixels](08-pixels.md) — ready under the user's deferral of 01 qualification; can proceed alongside 03.
@@ -86,7 +86,7 @@ each handoff. Obtain approval for code changes as required by [AGENTS.md](../../
   step 01; see the [ledger](../compatibility.md) for known differences.
 - [ ] Complete performance qualification and instrumentation: actual JAX worker
   count, compilation count, peak live memory, GPU and production threading are
-  unmeasured. Step 02 consumes the documented layout; step 03 has yet to do so.
+  unmeasured. Steps 02 and 03 consume the documented layout.
 
 The expanded geometry test checks every RING and NESTED pixel at NSIDE 32, 64,
 128, 256 and 512 against healpy; all 13 cases passed. The x64 one-thread full
@@ -132,6 +132,65 @@ explicitly deferred the remaining 00 and 01 work; the 02 checkmark does not
 qualify those steps. The x64 one-thread full suite passed 161 tests; a Meson
 install into a temporary prefix imported and exercised the longitude module.
 
+## Step 03 detail
+
+- Implemented unweighted complex128 synthesis and transpose with scaled
+  recurrence states and ring tiling. The [latitude contract](../latitude.md)
+  records the basis, packed axes and limitations for step 04.
+- The dedicated suite passed 16 tests, including SciPy modes, both directions
+  against DUCC, project ring geometry, truncated orders, JIT, batching,
+  adjoints, derivatives, full rings at NSIDE 128 and 256, and recovery of a
+  tiny polar diagonal at degree 2700. NSIDE 512, L=M=1535 passed a separate
+  full-ring accuracy run. The full suite passed 177 tests with x64 and
+  one-thread environment settings. A temporary Meson installation was exercised.
+- With one-thread environment settings and DUCC explicitly using one thread,
+  NSIDE 128 relative L2 errors were 2.09e-13 and 1.67e-13, and NSIDE 256
+  errors were 3.63e-13 and 5.96e-13, for synthesis and transpose respectively.
+  At NSIDE 512 they were 9.44e-13 and 8.07e-13, with peak-scaled maximum
+  errors 2.17e-11 and 5.27e-12. These random full-ring FP64 cases meet the
+  planned global accuracy budgets, not a general accuracy guarantee.
+- Five synchronized samples at NSIDE 128 gave warm median stage times of
+  1.022 and 1.078 seconds, 157 and 215 times DUCC. At NSIDE 256 the medians
+  were 8.991 and 8.917 seconds, 217 and 269 times DUCC. The NSIDE 512
+  accuracy-only run took 65.98 and 68.23 seconds for the first execution;
+  those single calls are not benchmark medians. The stage is far from CPU
+  performance parity in these cases; end-to-end healpy performance remains
+  unknown until step 04. Actual JAX worker count, tuned production threading,
+  GPU behavior and per-call peak live memory remain unmeasured.
+- Compiler-reported temporary buffers grew from 3.15 and 4.53 MB at NSIDE 128
+  to 50.35 and 70.02 MB at NSIDE 512. These figures exclude inputs, outputs
+  and unmeasured runtime overhead; they are not peak live-memory measurements.
+  Full records and error breakdowns are in [benchmarks/results](../../benchmarks/results).
+
+The latitude recurrence has since been changed to update all orders together
+in one degree scan per ring tile. The implementation also uses multiplication
+by exact powers of two for rescaling and a 256-ring default tile. At NSIDE 256,
+five-sample warm medians fell from 8.991 to 1.675 seconds for synthesis and
+8.917 to 1.759 seconds for the transpose; these comparisons include all three
+changes. The updated directions were 52 and 69 times one-thread DUCC, and
+their relative L2 errors remained 3.63e-13 and 5.96e-13. Compiler-reported
+temporary buffers were 23.66 and 31.61 MB; peak live memory is unmeasured.
+
+An additional five-sample diagnostic held the tile and rescaling code fixed
+and compared the old and new loop structures before the NaN isolation fix.
+At NSIDE 256, synthesis
+medians fell from 2.231 to 1.665 seconds and transpose medians from 2.842 to
+1.743 seconds. Its [raw timings](../../benchmarks/results/latitude_vectorization_ab_threads1.json)
+are retained, but the temporary copy of the old implementation is not part of
+the repository. Neither comparison establishes GPU or healpy performance.
+The vectorized code also passes full-order degree-3071 comparisons against
+DUCC on nine NSIDE 1024 rings, including both polar regions and the equator;
+this is a selected-ring accuracy check, not a full-resolution timing. At NSIDE
+512, one first execution per direction took 14.29 and 14.06 seconds, versus
+65.98 and 68.23 seconds for the old implementation's single calls. The new
+compiler-reported temporary buffers were 72.48 and 97.83 MB, versus 50.35 and
+70.02 MB before; neither set measures peak live memory. The single calls are
+not a repeated timing benchmark. A subsequent five-sample NSIDE 512 run gave
+warm medians of 13.325 and 13.454 seconds, 59 and 75 times one-thread DUCC;
+relative L2 errors were 9.44e-13 and 8.07e-13. The revised latitude suite
+passed 19 tests, the full suite passed 180, and a temporary Meson installation
+was exercised.
+
 ## Evidence and deviations
 
 - Step 00's reference-only tests and original CPU baselines compare healpy,
@@ -168,12 +227,35 @@ install into a temporary prefix imported and exercised the longitude module.
   excluded from test cases; that probe and the NSIDE 3 grid cases were removed.
   See the [ledger](../compatibility.md) for the historical observation.
 
+## Optimization queue
+
+Use the [shared checks and decision rules](05-scaling.md) for every row.
+Record the selected variant or reason for rejection and link the evidence
+beside each completed item. A completed experiment does not certify parity.
+
+- [x] [P0](05-scaling.md#p0-reproduce-the-baseline) Freeze and profile the existing stages. [Evidence and baseline snapshot](../../benchmarks/results/p0_baseline/README.md).
+- [x] [L1](05a-latitude.md#l1-pair-the-hemispheres) Pair the hemispheres; retain the explicit HEALPix path in both directions. [Timings, accuracy and memory](../../benchmarks/results/l1_pairing/README.md).
+- [x] [L2](05a-latitude.md#l2-traverse-order-blocks) Evaluate order blocks; retain the rectangular default and an explicit comparison path. [Timings, schedule and memory](../../benchmarks/results/l2_blocks/README.md).
+- [x] [L3](05a-latitude.md#l3-reuse-coefficients) Evaluate coefficient reuse; retain on-demand calculation. [Timings, accuracy and decision](../../benchmarks/results/l3_coefficients/README.md).
+- [x] [L4](05a-latitude.md#l4-separate-scaling-paths) Evaluate conditional scale recovery; retain it as an explicit option. [Timings, branch frequency and accuracy](../../benchmarks/results/l4_scaling/README.md).
+- [x] [L5](05a-latitude.md#l5-derive-the-paired-recurrence) Derive and test the paired recurrence; the near-pole numerical gate failed. [Evidence](../../benchmarks/results/l5_paired_recurrence/README.md).
+- [x] [L6](05a-latitude.md#l6-benchmark-the-paired-recurrence) Skipped: the L5 accuracy prerequisite failed; no compiled candidate was benchmarked.
+- [x] [L7](05a-latitude.md#l7-profile-the-remaining-gap) Profile remaining latency and gradient buffers; hand off explicit path choices and unresolved costs. [Evidence](../../benchmarks/results/l7_profile/README.md).
+- [x] [F1](05b-longitude.md#f1-use-real-ffts) Select real analysis and complex synthesis; [timings, accuracy, memory and tradeoffs](../../benchmarks/results/f1_real_fft/README.md).
+- [x] [F2](05b-longitude.md#f2-reuse-geometry) Retain an explicit reusable phase table; [setup, reuse, accuracy and memory](../../benchmarks/results/f2_geometry/README.md).
+- [x] [F3](05b-longitude.md#f3-verify-one-bluestein-transform) Evaluate a single Bluestein transform; a large shifted synthesis case failed the strict elementwise check, as did the exact control. [Evidence](../../benchmarks/results/f3_bluestein/README.md).
+- [x] [F4](05b-longitude.md#f4-batch-the-caps) Skipped because the F3 strict numerical prerequisite failed; no bucketed-cap candidate was implemented. [Failure fixture](../../benchmarks/results/f3_bluestein/README.md#large-ring-failure).
+- [ ] [04](04-scalar.md) Integrate verified variants and record the chosen paths.
+- [ ] [Q1](05-scaling.md#q1-qualify-the-composed-transform) Qualify accuracy, speed and memory.
+
 ## Next handoff
 
-The user deferred pending steps 00 and 01. Next, implement step 03 against the
-[layout contract](../layout.md), or step 08 independently, after approval of
-the relevant plan. Keep the outstanding reference, instrumentation and
-compatibility work open. Use the specified conda Python and keep reference-only
-tests offline. Exclude NSIDE 3 from test cases as requested; other planned
+The user deferred pending steps 00 and 01 and asked to stop after the stage
+optimization tasks. F4 was skipped after F3 failed the strict numerical gate.
+Step 04 and Q1 remain open; investigate the F3 fixture before reopening F4.
+The [latitude handover](latitude-handover.md) summarizes L1–L7 tests, choices
+and risks for step 04. Step 08 remains independent. Keep the outstanding
+reference, instrumentation and compatibility work open. Use the specified
+conda Python and keep reference-only tests offline. Exclude NSIDE 3 from test cases as requested; other planned
 non-power-of-two RING cases are unchanged. The compatibility ledger records
 partial behavior, not full healpy compatibility.

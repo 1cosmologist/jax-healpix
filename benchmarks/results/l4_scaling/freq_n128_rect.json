@@ -1,0 +1,11 @@
+{
+  "nside": 128,
+  "lmax": 383,
+  "mmax": 383,
+  "tile_size": 256,
+  "order_block_size": null,
+  "fast": 36,
+  "fallback": 348,
+  "fast_fraction": 0.09375,
+  "note": "Instrumented branch counts, not benchmark timings; callbacks are absent from production calls."
+}

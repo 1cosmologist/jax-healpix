@@ -1,0 +1,88 @@
+{
+  "nphi": 1028,
+  "mmax": 2061,
+  "fft_length": 4096,
+  "seed": 1729,
+  "phi0": 0.17,
+  "precision": "float64",
+  "results": {
+    "analysis": {
+      "candidate_vs_ducc": {
+        "relative_l2": 1.4350980693580357e-14,
+        "peak_scaled_max_abs": 4.7544204957090143e-14,
+        "max_abs": 3.61148679636337e-12,
+        "worst_index": [
+          1685
+        ],
+        "strict_violations": 0,
+        "strict_violation_indices": [],
+        "strict_violation_errors": []
+      },
+      "control_vs_ducc": {
+        "relative_l2": 1.4351898953597547e-14,
+        "peak_scaled_max_abs": 4.767028738951518e-14,
+        "max_abs": 3.621064094803156e-12,
+        "worst_index": [
+          1685
+        ],
+        "strict_violations": 0,
+        "strict_violation_indices": [],
+        "strict_violation_errors": []
+      },
+      "candidate_vs_control": {
+        "relative_l2": 7.249198534208654e-16,
+        "peak_scaled_max_abs": 9.866242181312436e-16,
+        "max_abs": 7.494457715654686e-14,
+        "worst_index": [
+          551
+        ],
+        "strict_violations": 0,
+        "strict_violation_indices": [],
+        "strict_violation_errors": []
+      }
+    },
+    "synthesis": {
+      "candidate_vs_ducc": {
+        "relative_l2": 1.475727285437645e-14,
+        "peak_scaled_max_abs": 1.3868310421761179e-14,
+        "max_abs": 3.979039320256561e-12,
+        "worst_index": [
+          405
+        ],
+        "strict_violations": 1,
+        "strict_violation_indices": [
+          654
+        ],
+        "strict_violation_errors": [
+          2.4981405832846804e-12
+        ]
+      },
+      "control_vs_ducc": {
+        "relative_l2": 1.476336784141648e-14,
+        "peak_scaled_max_abs": 1.3967369781916616e-14,
+        "max_abs": 4.007461029686965e-12,
+        "worst_index": [
+          405
+        ],
+        "strict_violations": 1,
+        "strict_violation_indices": [
+          654
+        ],
+        "strict_violation_errors": [
+          2.4632795803114504e-12
+        ]
+      },
+      "candidate_vs_control": {
+        "relative_l2": 4.810679947701732e-16,
+        "peak_scaled_max_abs": 4.705319607383241e-16,
+        "max_abs": 1.3500311979441904e-13,
+        "worst_index": [
+          249
+        ],
+        "strict_violations": 0,
+        "strict_violation_indices": [],
+        "strict_violation_errors": []
+      }
+    }
+  }
+}

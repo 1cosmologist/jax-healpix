@@ -4,6 +4,10 @@ Build a JAX implementation that can replace `import healpy as hp` with `import j
 
 See the [task tracker](tracker.md) for current progress and handoff notes.
 
+**Current priority** — Read the [performance diagnosis and task queue](05-scaling.md).
+Start with P0, then take one latitude task at a time. The numbers identify
+roadmap documents. Stage optimization can start before scalar integration.
+
 ## What to build first
 
 Prove scalar synthesis and analysis on real HEALPix rings before expanding the API. Use DUCC's separable operator structure and healpy's public behavior. Preserve libsharp's distinction between an adjoint and weighted analysis. The highest risks are polar FFT lengths, stable high-degree recurrences, and compilation size. Measure all three before building polarization on top.
@@ -16,8 +20,8 @@ Give an implementer this index, the [validation contract](validation.md), [refer
 | [01 Layout](01-layout.md) | 00 | Alm indexing and ring descriptors |
 | [02 Longitude](02-longitude.md) | 01 | Exact per-ring Fourier operators |
 | [03 Latitude](03-latitude.md) | 01 | Stable scalar Legendre operators |
-| [04 Scalar SHT](04-scalar.md) | 02, 03 | First usable map and alm transforms |
-| [05 Scaling](05-scaling.md) | 04 | Bounded memory, compile cost and GPU evidence |
+| [04 Scalar SHT](04-scalar.md) | 02, 03 | Compose the best verified stage implementations |
+| [05 Scaling](05-scaling.md) | 02, 03 for stages, 04 for final comparison | Stage optimization, bounded memory, compile cost and GPU evidence |
 | [06 Spin](06-spin.md) | 04, 05 for scale | Polarization, spin and derivatives |
 | [07 Analysis](07-analysis.md) | 04, 06 for polarization | Weights, iterations, masks and LSQR |
 | [08 Pixels](08-pixels.md) | 01 | Angles, vectors, ordering and interpolation |

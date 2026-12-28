@@ -1,5 +1,10 @@
 # 04 · First scalar HEALPix transforms
 
+Follow the [optimization queue](05-scaling.md) for scheduling. Use the fastest
+verified path for each direction, retaining a general fallback where required.
+Record which variants were composed. An inconclusive experiment or missing
+GPU does not block scalar correctness work. Return to Q1 for qualification.
+
 **Needs 02 and 03.** Deliver RING scalar alm2map and uniform map2alm(iter=0). Mark other options pending in the ledger. Unsupported calls must fail clearly.
 
 1. Compose latitude synthesis with longitude synthesis as S. Compose the reverse stages as the packed-real adjoint S*. Implement uniform analysis as (4π/12N²) S*. Infer L and M using healpy conventions, including default analysis L = 3N−1. Validate lengths and component dispatch outside the kernel.

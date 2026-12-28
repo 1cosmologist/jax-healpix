@@ -1,0 +1,152 @@
+{
+  "metadata": {
+    "nside": 256,
+    "lmax": 767,
+    "mmax": 767,
+    "samples": 5,
+    "tile_size": 32,
+    "python": "3.12.10 | packaged by conda-forge | (main, Apr 10 2025, 22:19:24) [Clang 18.1.8 ]",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "processor": "arm",
+    "jax": "0.9.0.1",
+    "ducc": "0.37.1",
+    "numpy": "2.2.5",
+    "backend": "cpu",
+    "devices": [
+      "TFRT_CPU_0"
+    ],
+    "ducc_threads": 1,
+    "thread_environment": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "XLA_FLAGS": null
+    },
+    "input_bytes": {
+      "alm": 4724736,
+      "modes": 12570624,
+      "theta": 8184
+    },
+    "note": "Peak live memory, actual JAX worker count, compilation count and GPU are unmeasured. Stage timings do not represent end-to-end healpy."
+  },
+  "workloads": {
+    "alm2leg": {
+      "host_to_device_seconds": 0.026542667000000002,
+      "device_to_host_seconds": 0.00024566700000000003,
+      "lowering_seconds": 0.07923933400000001,
+      "compilation_seconds": 0.13481220800000002,
+      "compile_requests": 1,
+      "compilation_count": null,
+      "first_execution_seconds": 8.929113708000001,
+      "warm_execution": {
+        "samples_seconds": [
+          8.973193458,
+          9.028573167000001,
+          8.936342583,
+          9.168686417,
+          8.990779459
+        ],
+        "median_seconds": 8.990779459,
+        "p95_seconds": 9.140663767
+      },
+      "host_to_host": {
+        "samples_seconds": [
+          9.071089,
+          8.953229,
+          8.966162458000001,
+          8.941997416000001,
+          8.950618667
+        ],
+        "median_seconds": 8.953229,
+        "p95_seconds": 9.0501036916
+      },
+      "device_memory_stats": [
+        null
+      ],
+      "devices": [
+        "TFRT_CPU_0"
+      ],
+      "accuracy": {
+        "relative_l2": 3.6343217049331347e-13,
+        "peak_scaled_max_abs": 7.377915234237516e-12,
+        "max_abs": 1.3572920451333881e-09,
+        "worst_index": [
+          0,
+          0
+        ]
+      },
+      "ducc": {
+        "samples_seconds": [
+          0.041278125000000006,
+          0.041519875000000005,
+          0.041613375,
+          0.041310542000000006,
+          0.041775709
+        ],
+        "median_seconds": 0.041519875000000005,
+        "p95_seconds": 0.0417432422,
+        "first_seconds": 0.041419959
+      },
+      "warm_ratio_to_ducc": 216.54158301295462,
+      "host_to_host_ratio_to_ducc": 215.63718580559308
+    },
+    "leg2alm": {
+      "host_to_device_seconds": 0.00034025,
+      "device_to_host_seconds": 0.000130709,
+      "lowering_seconds": 0.053874542000000004,
+      "compilation_seconds": 0.12970658300000001,
+      "compile_requests": 1,
+      "compilation_count": null,
+      "first_execution_seconds": 8.79422175,
+      "warm_execution": {
+        "samples_seconds": [
+          8.917344833000001,
+          8.997200917,
+          9.0426555,
+          8.867196917000001,
+          8.882165542000001
+        ],
+        "median_seconds": 8.917344833000001,
+        "p95_seconds": 9.0335645834
+      },
+      "host_to_host": {
+        "samples_seconds": [
+          8.773358708,
+          8.793179584,
+          8.767999584,
+          8.768781334,
+          8.771054042000001
+        ],
+        "median_seconds": 8.771054042000001,
+        "p95_seconds": 8.7892154088
+      },
+      "device_memory_stats": [
+        null
+      ],
+      "devices": [
+        "TFRT_CPU_0"
+      ],
+      "accuracy": {
+        "relative_l2": 5.962710640748658e-13,
+        "peak_scaled_max_abs": 3.969029766654848e-12,
+        "max_abs": 2.6318103277864987e-10,
+        "worst_index": [
+          767
+        ]
+      },
+      "ducc": {
+        "samples_seconds": [
+          0.033089292,
+          0.033118917000000005,
+          0.033207916000000004,
+          0.033010375,
+          0.033327791
+        ],
+        "median_seconds": 0.033118917000000005,
+        "p95_seconds": 0.033303816,
+        "first_seconds": 0.033170416
+      },
+      "warm_ratio_to_ducc": 269.2523077671894,
+      "host_to_host_ratio_to_ducc": 264.8351708481289
+    }
+  }
+}

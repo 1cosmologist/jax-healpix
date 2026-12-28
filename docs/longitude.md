@@ -30,6 +30,21 @@ specializes every polar length during tracing, so compilation cost grows with
 NSIDE. This is a correctness-first implementation for small geometries; step
 05 must address scalable batching and qualify memory and GPU behavior.
 
+Analysis defaults to a real FFT with a half spectrum; synthesis defaults to
+the original complex FFT. Both also accept the private static `_fft_method`
+comparison option (`"real"` or `"complex"`). The choices follow measured CPU
+workloads, and do not establish GPU performance. The real inverse candidate
+folds conjugate aliases into its half spectrum and treats DC and Nyquist as
+self-conjugate. See the [F1 evidence](../benchmarks/results/f1_real_fft/README.md).
+
+For repeated same-geometry calls, `_make_phase_table(nside, mmax, dtype)`
+returns an optional device array accepted by both operators as the private
+`_phase_table` argument. It shares one row per polar pair and two equatorial
+rows; synthesis conjugates the forward phases. The array must match NSIDE,
+maximum order, and real input precision. It is passed as a dynamic JAX
+argument and is not cached automatically. The [F2 evidence](../benchmarks/results/f2_geometry/README.md)
+records setup costs, measured reuse tradeoffs and limitations.
+
 The independent test oracle uses direct sums and DUCC's `map2leg` and
 `leg2map`. The [benchmark instructions](../benchmarks/README.md) describe
 separate equator, caps and full-map measurements; they do not establish

@@ -19,14 +19,16 @@ def _summary(samples):
     return {"samples_seconds": samples, "median_seconds": statistics.median(samples), "p95_seconds": float(np.percentile(samples, 95))}
 
 
-def measure_jax(function, host_args, expected, *, samples=20, warmups=3, rtol=1e-11, atol=1e-12):
+def measure_jax(function, host_args, expected, *, samples=20, warmups=3, rtol=1e-11, atol=1e-12,
+                diagnostics=None):
     """Compile and time a callable, including separate transfers and end-to-end runs.
 
     ``host_args`` is a tuple of positional arguments; each argument and the
     expected output may be a pytree of arrays. The result is checked before
     timing; integer leaves must agree exactly. All device calls are synchronized.
     The callable must be traceable with the provided shapes. Device memory is
-    reported only when the JAX backend exposes it.
+    reported only when the JAX backend exposes it. An optional diagnostics
+    callable receives the verified host result and reference.
     """
     if samples < 1 or warmups < 0:
         raise ValueError("samples must be positive and warmups nonnegative")
@@ -67,7 +69,8 @@ def measure_jax(function, host_args, expected, *, samples=20, warmups=3, rtol=1e
     end_to_end_times = [_timed(end_to_end)[1] for _ in range(samples)]
     devices = jax.devices()
     memory = [device.memory_stats() for device in devices]
-    return {
+    memory_analysis = compiled.memory_analysis()
+    result = {
         "host_to_device_seconds": transfer_seconds,
         "device_to_host_seconds": return_transfer_seconds,
         "lowering_seconds": lowering_seconds,
@@ -78,5 +81,12 @@ def measure_jax(function, host_args, expected, *, samples=20, warmups=3, rtol=1e
         "warm_execution": _summary(warm_times),
         "host_to_host": _summary(end_to_end_times),
         "device_memory_stats": memory,
+        "compiled_memory_bytes": None if memory_analysis is None else {
+            key: getattr(memory_analysis, key) for key in
+            ("argument_size_in_bytes", "output_size_in_bytes", "alias_size_in_bytes",
+             "temp_size_in_bytes", "generated_code_size_in_bytes")},
         "devices": [str(device) for device in devices],
     }
+    if diagnostics is not None:
+        result["accuracy"] = diagnostics(actual_host, expected)
+    return result

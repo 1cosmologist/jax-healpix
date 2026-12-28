@@ -1,0 +1,74 @@
+{
+  "nside": 32,
+  "lmax": 95,
+  "mmax": 95,
+  "order_block_size": 128,
+  "seed": 1729,
+  "samples": 0,
+  "jax": "0.9.0.1",
+  "numpy": "2.2.5",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "backend": "cpu",
+  "devices": [
+    "TFRT_CPU_0"
+  ],
+  "thread_environment": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "XLA_FLAGS": null
+  },
+  "process_maxrss_native_units": 565018624,
+  "note": "Single executions are diagnostics, not benchmarks. Compiler temporary bytes and process high-water RSS are not per-call peak live memory.",
+  "workloads": {
+    "input_transpose": {
+      "lowering_seconds": 0.107023959,
+      "compilation_seconds": 0.14558120900000002,
+      "single_execution_seconds": 0.006524500000000001,
+      "compiled_memory_bytes": {
+        "argument_size_in_bytes": 195072,
+        "output_size_in_bytes": 74496,
+        "alias_size_in_bytes": 0,
+        "temp_size_in_bytes": 792776,
+        "generated_code_size_in_bytes": 0
+      }
+    },
+    "input_autodiff": {
+      "lowering_seconds": 0.35802483300000004,
+      "compilation_seconds": 0.34776695900000004,
+      "single_execution_seconds": 0.013940167000000002,
+      "compiled_memory_bytes": {
+        "argument_size_in_bytes": 195072,
+        "output_size_in_bytes": 74496,
+        "alias_size_in_bytes": 0,
+        "temp_size_in_bytes": 33848352,
+        "generated_code_size_in_bytes": 0
+      }
+    },
+    "input_checkpoint": {
+      "lowering_seconds": 0.5429988330000001,
+      "compilation_seconds": 0.34408108400000004,
+      "single_execution_seconds": 0.010759542,
+      "compiled_memory_bytes": {
+        "argument_size_in_bytes": 195072,
+        "output_size_in_bytes": 74496,
+        "alias_size_in_bytes": 0,
+        "temp_size_in_bytes": 33848352,
+        "generated_code_size_in_bytes": 0
+      }
+    },
+    "theta_autodiff": {
+      "lowering_seconds": 0.490029584,
+      "compilation_seconds": 0.5207933330000001,
+      "single_execution_seconds": 0.050553334000000005,
+      "compiled_memory_bytes": {
+        "argument_size_in_bytes": 270584,
+        "output_size_in_bytes": 1016,
+        "alias_size_in_bytes": 0,
+        "temp_size_in_bytes": 153644240,
+        "generated_code_size_in_bytes": 0
+      },
+      "jvp_checked": true,
+      "directional_difference_checked": false
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "description": "Diagnostic comparison of order-loop and vectorized degree-scan implementations using the same 256-ring tile and multiplication-based rescaling; each sample is synchronized after three warmups.",
+  "limitations": "The earlier implementation was loaded from a temporary copy and its rescaling function was replaced in memory with the current one. The copy is not retained in the repository. The comparison predates the NaN isolation fix. Accuracy was checked separately. These are five-sample diagnostics, not production qualification.",
+  "seed": 1729,
+  "sample_precision": "Recorded values rounded to 0.0001 seconds.",
+  "thread_environment": {"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"},
+  "backend": "cpu",
+  "nside128": {
+    "synthesis": {
+      "order_loop_seconds": [0.2863, 0.2846, 0.2856, 0.2847, 0.2850],
+      "vectorized_seconds": [0.2329, 0.2332, 0.2330, 0.2345, 0.2338]
+    },
+    "transpose": {
+      "order_loop_seconds": [0.3613, 0.3630, 0.3631, 0.3586, 0.3636],
+      "vectorized_seconds": [0.2335, 0.2340, 0.2349, 0.2347, 0.2343]
+    }
+  },
+  "nside256": {
+    "synthesis": {
+      "order_loop_seconds": [2.2299, 2.2350, 2.2330, 2.2294, 2.2305],
+      "vectorized_seconds": [1.6717, 1.6668, 1.6641, 1.6646, 1.6616]
+    },
+    "transpose": {
+      "order_loop_seconds": [2.8341, 2.8480, 2.8421, 2.8423, 2.8407],
+      "vectorized_seconds": [1.7428, 1.7337, 1.7727, 1.7345, 1.7427]
+    }
+  }
+}

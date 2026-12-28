@@ -1,0 +1,85 @@
+{
+  "nside": 128,
+  "lmax": 383,
+  "recurrence_rings": 256,
+  "seed": 1729,
+  "note": "Paired timing adds a parity accumulator and full-ring reconstruction; the difference is a combined diagnostic, not an exclusive kernel attribution.",
+  "workloads": {
+    "single_north": {
+      "host_to_device_seconds": 0.00089375,
+      "device_to_host_seconds": 0.000137042,
+      "lowering_seconds": 0.050003000000000006,
+      "compilation_seconds": 0.09250533400000001,
+      "compile_requests": 1,
+      "compilation_count": null,
+      "first_execution_seconds": 0.11821337500000001,
+      "warm_execution": {
+        "samples_seconds": [
+          0.11829300000000001,
+          0.11775837500000001,
+          0.117269333,
+          0.118441209,
+          0.118194292
+        ],
+        "median_seconds": 0.118194292,
+        "p95_seconds": 0.11841156720000001
+      },
+      "host_to_host": {
+        "samples_seconds": [
+          0.11932020900000001,
+          0.117626583,
+          0.11890358300000001,
+          0.120086334,
+          0.11958795900000001
+        ],
+        "median_seconds": 0.11932020900000001,
+        "p95_seconds": 0.11998665900000001
+      },
+      "device_memory_stats": [
+        null
+      ],
+      "devices": [
+        "TFRT_CPU_0"
+      ],
+      "compiled_temporary_bytes": 5531912
+    },
+    "paired_full": {
+      "host_to_device_seconds": 8.187500000000001e-05,
+      "device_to_host_seconds": 0.00011770900000000001,
+      "lowering_seconds": 0.038274458000000004,
+      "compilation_seconds": 0.09508883300000001,
+      "compile_requests": 1,
+      "compilation_count": null,
+      "first_execution_seconds": 0.1883765,
+      "warm_execution": {
+        "samples_seconds": [
+          0.188473667,
+          0.186742125,
+          0.19130433300000002,
+          0.186906958,
+          0.213369208
+        ],
+        "median_seconds": 0.188473667,
+        "p95_seconds": 0.208956233
+      },
+      "host_to_host": {
+        "samples_seconds": [
+          0.193710708,
+          0.197406667,
+          0.188205166,
+          0.187259541,
+          0.190043458
+        ],
+        "median_seconds": 0.190043458,
+        "p95_seconds": 0.1966674752
+      },
+      "device_memory_stats": [
+        null
+      ],
+      "devices": [
+        "TFRT_CPU_0"
+      ],
+      "compiled_temporary_bytes": 7891272
+    }
+  }
+}

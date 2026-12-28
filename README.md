@@ -2,16 +2,16 @@
 
 This project is building a JAX-native implementation of HEALPix, using
 healpy 1.18.1 as its initial compatibility reference. Geometry and packed-alm
-layout helpers and internal longitude transforms are available; complete
-spherical transforms are not yet implemented.
+layout helpers and internal longitude and scalar latitude transforms are
+available; complete spherical transforms are not yet implemented.
 Plotting and display projections are outside its scope.
 
 See the [roadmap](docs/plan/README.md), [task tracker](docs/plan/tracker.md),
 [validation contract](docs/plan/validation.md),
 [compatibility inventory](docs/compatibility.md), and
 [geometry and coefficient layout](docs/layout.md).
-[Longitude transform conventions](docs/longitude.md) describe the internal
-Fourier operators.
+[Longitude](docs/longitude.md) and [latitude](docs/latitude.md) document the
+internal transform operators.
 Reference fixtures and benchmark instructions are documented in
 [tests/FIXTURES.md](tests/FIXTURES.md) and [benchmarks/README.md](benchmarks/README.md).
 

@@ -1,0 +1,1298 @@
+{
+  "note": "Durations are aggregated trace events in microseconds. They can overlap or nest and are not exclusive wall-time shares.",
+  "workloads": {
+    "control_synthesis": {
+      "annotation_microseconds": 471214,
+      "hlo_events": [
+        {
+          "name": "select_add_fusion",
+          "count": 768,
+          "microseconds": 82562
+        },
+        {
+          "name": "select_add_fusion.1",
+          "count": 768,
+          "microseconds": 78110
+        },
+        {
+          "name": "select_power_fusion",
+          "count": 768,
+          "microseconds": 77448
+        },
+        {
+          "name": "select_multiply_fusion.2",
+          "count": 768,
+          "microseconds": 32420
+        },
+        {
+          "name": "convert_subtract_fusion.1",
+          "count": 768,
+          "microseconds": 30239
+        },
+        {
+          "name": "select_multiply_fusion.1",
+          "count": 768,
+          "microseconds": 26807
+        },
+        {
+          "name": "broadcast_divide_fusion",
+          "count": 768,
+          "microseconds": 17770
+        },
+        {
+          "name": "copy.27",
+          "count": 768,
+          "microseconds": 15546
+        },
+        {
+          "name": "bitcast_gather_fusion",
+          "count": 768,
+          "microseconds": 6858
+        },
+        {
+          "name": "while.12",
+          "count": 2,
+          "microseconds": 4364
+        },
+        {
+          "name": "divide_sqrt_fusion.1",
+          "count": 768,
+          "microseconds": 798.0000769999998
+        },
+        {
+          "name": "divide_sqrt_fusion.2",
+          "count": 768,
+          "microseconds": 764.0001189999997
+        },
+        {
+          "name": "wrapped_add.1",
+          "count": 768,
+          "microseconds": 570.0002949999994
+        },
+        {
+          "name": "copy.25",
+          "count": 768,
+          "microseconds": 479.0003889999991
+        },
+        {
+          "name": "convert_subtract_fusion",
+          "count": 768,
+          "microseconds": 466.0003399999992
+        },
+        {
+          "name": "select_multiply_fusion",
+          "count": 768,
+          "microseconds": 435.0003709999991
+        },
+        {
+          "name": "bitcast_dynamic-update-slice_fusion.1",
+          "count": 768,
+          "microseconds": 415.00039599999906
+        },
+        {
+          "name": "bitcast_dynamic-update-slice_fusion",
+          "count": 768,
+          "microseconds": 379.0003989999991
+        },
+        {
+          "name": "copy.9",
+          "count": 768,
+          "microseconds": 299.00050699999883
+        },
+        {
+          "name": "copy.10",
+          "count": 768,
+          "microseconds": 296.00049499999886
+        },
+        {
+          "name": "divide_sqrt_fusion",
+          "count": 768,
+          "microseconds": 274.0005139999989
+        },
+        {
+          "name": "wrapped_add",
+          "count": 768,
+          "microseconds": 273.0005189999988
+        },
+        {
+          "name": "copy.11",
+          "count": 768,
+          "microseconds": 269.0005099999989
+        },
+        {
+          "name": "reverse_concatenate_fusion",
+          "count": 2,
+          "microseconds": 228
+        },
+        {
+          "name": "copy.24",
+          "count": 2,
+          "microseconds": 211
+        },
+        {
+          "name": "copy.21",
+          "count": 2,
+          "microseconds": 203
+        },
+        {
+          "name": "copy",
+          "count": 2,
+          "microseconds": 155
+        },
+        {
+          "name": "wrapped_broadcast.5",
+          "count": 2,
+          "microseconds": 140
+        },
+        {
+          "name": "while.35",
+          "count": 2,
+          "microseconds": 136
+        },
+        {
+          "name": "wrapped_broadcast.2",
+          "count": 2,
+          "microseconds": 132
+        },
+        {
+          "name": "copy.1",
+          "count": 2,
+          "microseconds": 132
+        },
+        {
+          "name": "wrapped_broadcast.1",
+          "count": 2,
+          "microseconds": 121
+        },
+        {
+          "name": "wrapped_broadcast",
+          "count": 2,
+          "microseconds": 114
+        },
+        {
+          "name": "wrapped_broadcast.6",
+          "count": 2,
+          "microseconds": 109
+        },
+        {
+          "name": "broadcast_multiply_fusion",
+          "count": 2,
+          "microseconds": 100
+        },
+        {
+          "name": "select_atan2_fusion",
+          "count": 2,
+          "microseconds": 22
+        },
+        {
+          "name": "broadcast_add_fusion.1",
+          "count": 2,
+          "microseconds": 13
+        },
+        {
+          "name": "convert_multiply_fusion",
+          "count": 2,
+          "microseconds": 12
+        },
+        {
+          "name": "cosine_bitcast_fusion",
+          "count": 2,
+          "microseconds": 9
+        },
+        {
+          "name": "add_sqrt_fusion",
+          "count": 2,
+          "microseconds": 7
+        },
+        {
+          "name": "wrapped_iota",
+          "count": 2,
+          "microseconds": 6
+        },
+        {
+          "name": "wrapped_broadcast.3",
+          "count": 2,
+          "microseconds": 4
+        },
+        {
+          "name": "sine_negate_fusion",
+          "count": 2,
+          "microseconds": 4
+        },
+        {
+          "name": "copy.4",
+          "count": 2,
+          "microseconds": 2
+        },
+        {
+          "name": "broadcast_add_fusion",
+          "count": 2,
+          "microseconds": 2
+        },
+        {
+          "name": "add_select_fusion",
+          "count": 2,
+          "microseconds": 2
+        },
+        {
+          "name": "copy.37",
+          "count": 2,
+          "microseconds": 1.000001
+        },
+        {
+          "name": "wrapped_broadcast.4",
+          "count": 2,
+          "microseconds": 1.000001
+        },
+        {
+          "name": "wrapped_iota.1",
+          "count": 2,
+          "microseconds": 1.000001
+        }
+      ],
+      "host_events": [
+        {
+          "name": "ThunkExecutor::Execute (wait for completion)",
+          "count": 2,
+          "microseconds": 470780
+        },
+        {
+          "name": "ThunkExecutor::Execute",
+          "count": 3310,
+          "microseconds": 402045
+        },
+        {
+          "name": "PjitFunction(jit(<lambda>))",
+          "count": 4,
+          "microseconds": 247
+        }
+      ]
+    },
+    "control_transpose": {
+      "annotation_microseconds": 310341,
+      "hlo_events": [
+        {
+          "name": "convert_multiply_fusion",
+          "count": 768,
+          "microseconds": 129711
+        },
+        {
+          "name": "convert_subtract_fusion.1",
+          "count": 768,
+          "microseconds": 28396
+        },
+        {
+          "name": "select_multiply_fusion.2",
+          "count": 768,
+          "microseconds": 27481
+        },
+        {
+          "name": "select_multiply_fusion.1",
+          "count": 768,
+          "microseconds": 25309
+        },
+        {
+          "name": "wrapped_reduce-window",
+          "count": 768,
+          "microseconds": 20312
+        },
+        {
+          "name": "broadcast_divide_fusion",
+          "count": 768,
+          "microseconds": 18535
+        },
+        {
+          "name": "copy.27",
+          "count": 768,
+          "microseconds": 13552
+        },
+        {
+          "name": "while.11",
+          "count": 2,
+          "microseconds": 4417
+        },
+        {
+          "name": "reduce_bitcast_fusion",
+          "count": 768,
+          "microseconds": 1688
+        },
+        {
+          "name": "wrapped_scatter",
+          "count": 768,
+          "microseconds": 951.0000509999999
+        },
+        {
+          "name": "divide_sqrt_fusion.1",
+          "count": 768,
+          "microseconds": 782.0001329999997
+        },
+        {
+          "name": "convert_bitcast_fusion",
+          "count": 768,
+          "microseconds": 717.0002569999994
+        },
+        {
+          "name": "divide_sqrt_fusion.2",
+          "count": 768,
+          "microseconds": 654.0001909999995
+        },
+        {
+          "name": "wrapped_add.1",
+          "count": 768,
+          "microseconds": 540.000373999999
+        },
+        {
+          "name": "convert_subtract_fusion",
+          "count": 768,
+          "microseconds": 485.0003459999992
+        },
+        {
+          "name": "select_multiply_fusion",
+          "count": 768,
+          "microseconds": 447.0003619999992
+        },
+        {
+          "name": "copy.25",
+          "count": 768,
+          "microseconds": 416.000451999999
+        },
+        {
+          "name": "bitcast_dynamic-update-slice_fusion.1",
+          "count": 768,
+          "microseconds": 402.00037999999915
+        },
+        {
+          "name": "bitcast_dynamic-update-slice_fusion",
+          "count": 768,
+          "microseconds": 351.000436999999
+        },
+        {
+          "name": "copy.11",
+          "count": 768,
+          "microseconds": 291.00050099999885
+        },
+        {
+          "name": "wrapped_add",
+          "count": 768,
+          "microseconds": 282.00050699999883
+        },
+        {
+          "name": "divide_sqrt_fusion",
+          "count": 768,
+          "microseconds": 260.00053799999876
+        },
+        {
+          "name": "copy.10",
+          "count": 768,
+          "microseconds": 254.00053499999882
+        },
+        {
+          "name": "copy.12",
+          "count": 768,
+          "microseconds": 249.00053299999894
+        },
+        {
+          "name": "while.38",
+          "count": 2,
+          "microseconds": 246
+        },
+        {
+          "name": "bitcast_concatenate_fusion",
+          "count": 2,
+          "microseconds": 243
+        },
+        {
+          "name": "copy",
+          "count": 2,
+          "microseconds": 108
+        },
+        {
+          "name": "wrapped_broadcast.1",
+          "count": 2,
+          "microseconds": 71
+        },
+        {
+          "name": "wrapped_broadcast.5",
+          "count": 2,
+          "microseconds": 62
+        },
+        {
+          "name": "wrapped_broadcast.6",
+          "count": 2,
+          "microseconds": 62
+        },
+        {
+          "name": "wrapped_broadcast",
+          "count": 2,
+          "microseconds": 61
+        },
+        {
+          "name": "copy.1",
+          "count": 2,
+          "microseconds": 61
+        },
+        {
+          "name": "broadcast_multiply_fusion",
+          "count": 2,
+          "microseconds": 53
+        },
+        {
+          "name": "copy.22",
+          "count": 2,
+          "microseconds": 50
+        },
+        {
+          "name": "wrapped_broadcast.2",
+          "count": 2,
+          "microseconds": 48
+        },
+        {
+          "name": "select_atan2_fusion",
+          "count": 2,
+          "microseconds": 23
+        },
+        {
+          "name": "convert_multiply_fusion.1",
+          "count": 2,
+          "microseconds": 9
+        },
+        {
+          "name": "sine_negate_fusion",
+          "count": 2,
+          "microseconds": 5
+        },
+        {
+          "name": "add_sqrt_fusion",
+          "count": 2,
+          "microseconds": 4
+        },
+        {
+          "name": "cosine_bitcast_fusion",
+          "count": 2,
+          "microseconds": 4
+        },
+        {
+          "name": "copy.35",
+          "count": 2,
+          "microseconds": 3
+        },
+        {
+          "name": "wrapped_broadcast.3",
+          "count": 2,
+          "microseconds": 3
+        },
+        {
+          "name": "wrapped_iota",
+          "count": 2,
+          "microseconds": 3
+        },
+        {
+          "name": "wrapped_broadcast.4",
+          "count": 2,
+          "microseconds": 2
+        },
+        {
+          "name": "copy.5",
+          "count": 2,
+          "microseconds": 2
+        },
+        {
+          "name": "broadcast_add_fusion",
+          "count": 2,
+          "microseconds": 2
+        },
+        {
+          "name": "broadcast_add_fusion.1",
+          "count": 2,
+          "microseconds": 2
+        },
+        {
+          "name": "add_select_fusion",
+          "count": 2,
+          "microseconds": 2
+        },
+        {
+          "name": "wrapped_iota.1",
+          "count": 2,
+          "microseconds": 1.000001
+        }
+      ],
+      "host_events": [
+        {
+          "name": "ThunkExecutor::Execute",
+          "count": 3725,
+          "microseconds": 396752
+        },
+        {
+          "name": "ThunkExecutor::Execute (wait for completion)",
+          "count": 2,
+          "microseconds": 309675
+        },
+        {
+          "name": "PjitFunction(jit(<lambda>))",
+          "count": 4,
+          "microseconds": 250
+        }
+      ]
+    },
+    "candidate_synthesis": {
+      "annotation_microseconds": 334433,
+      "hlo_events": [
+        {
+          "name": "cond.1.clone.6",
+          "count": 1536,
+          "microseconds": 76655
+        },
+        {
+          "name": "multiply_select_fusion",
+          "count": 1464,
+          "microseconds": 75331
+        },
+        {
+          "name": "select_add_fusion",
+          "count": 1536,
+          "microseconds": 40253
+        },
+        {
+          "name": "select_add_fusion.1",
+          "count": 1536,
+          "microseconds": 39767
+        },
+        {
+          "name": "select_multiply_fusion.2",
+          "count": 1536,
+          "microseconds": 24401
+        },
+        {
+          "name": "convert_subtract_fusion.1",
+          "count": 1536,
+          "microseconds": 24386
+        },
+        {
+          "name": "select_multiply_fusion.1",
+          "count": 1536,
+          "microseconds": 22618
+        },
+        {
+          "name": "broadcast_divide_fusion",
+          "count": 1536,
+          "microseconds": 16429
+        },
+        {
+          "name": "copy.14",
+          "count": 1536,
+          "microseconds": 12737
+        },
+        {
+          "name": "cond.33",
+          "count": 144,
+          "microseconds": 10935.000030000001
+        },
+        {
+          "name": "bitcast_gather_fusion",
+          "count": 1536,
+          "microseconds": 9935
+        },
+        {
+          "name": "while.75",
+          "count": 96,
+          "microseconds": 9307
+        },
+        {
+          "name": "wrapped_reduce-window",
+          "count": 1536,
+          "microseconds": 8626
+        },
+        {
+          "name": "broadcast_select_fusion",
+          "count": 1536,
+          "microseconds": 5744
+        },
+        {
+          "name": "while.44",
+          "count": 2,
+          "microseconds": 4488
+        },
+        {
+          "name": "divide_sqrt_fusion.1",
+          "count": 1536,
+          "microseconds": 1202.0005190000074
+        },
+        {
+          "name": "reduce_convert_fusion",
+          "count": 1536,
+          "microseconds": 981.0007939999981
+        },
+        {
+          "name": "divide_sqrt_fusion.2",
+          "count": 1536,
+          "microseconds": 902.0007919999981
+        },
+        {
+          "name": "wrapped_add.3",
+          "count": 1536,
+          "microseconds": 841.0008879999979
+        },
+        {
+          "name": "copy.12",
+          "count": 1536,
+          "microseconds": 777.0009289999979
+        },
+        {
+          "name": "broadcast_multiply_fusion",
+          "count": 96,
+          "microseconds": 770
+        },
+        {
+          "name": "while.74",
+          "count": 6,
+          "microseconds": 709
+        },
+        {
+          "name": "copy.5",
+          "count": 72,
+          "microseconds": 517
+        },
+        {
+          "name": "while.73",
+          "count": 2,
+          "microseconds": 515
+        },
+        {
+          "name": "select_multiply_fusion",
+          "count": 768,
+          "microseconds": 500.00036299999914
+        },
+        {
+          "name": "convert_subtract_fusion",
+          "count": 768,
+          "microseconds": 482.00036699999913
+        },
+        {
+          "name": "bitcast_dynamic-update-slice_fusion.1",
+          "count": 768,
+          "microseconds": 407.0003949999992
+        },
+        {
+          "name": "bitcast_dynamic-update-slice_fusion",
+          "count": 768,
+          "microseconds": 370.00043299999896
+        },
+        {
+          "name": "dynamic_update_slice.17",
+          "count": 6,
+          "microseconds": 363
+        },
+        {
+          "name": "dynamic_update_slice.16",
+          "count": 6,
+          "microseconds": 358
+        },
+        {
+          "name": "copy.60",
+          "count": 768,
+          "microseconds": 303.00048099999907
+        },
+        {
+          "name": "copy.61",
+          "count": 768,
+          "microseconds": 292.00050199999885
+        },
+        {
+          "name": "wrapped_add",
+          "count": 768,
+          "microseconds": 281.000497999999
+        },
+        {
+          "name": "divide_sqrt_fusion",
+          "count": 768,
+          "microseconds": 280.00053399999877
+        },
+        {
+          "name": "reverse_concatenate_fusion",
+          "count": 2,
+          "microseconds": 277
+        },
+        {
+          "name": "copy.59",
+          "count": 768,
+          "microseconds": 242.0005469999988
+        },
+        {
+          "name": "copy.71",
+          "count": 2,
+          "microseconds": 218
+        },
+        {
+          "name": "wrapped_broadcast",
+          "count": 2,
+          "microseconds": 208
+        },
+        {
+          "name": "copy",
+          "count": 2,
+          "microseconds": 173
+        },
+        {
+          "name": "copy.1",
+          "count": 2,
+          "microseconds": 157
+        },
+        {
+          "name": "wrapped_dynamic-slice",
+          "count": 6,
+          "microseconds": 155
+        },
+        {
+          "name": "copy.39",
+          "count": 6,
+          "microseconds": 154
+        },
+        {
+          "name": "wrapped_broadcast.3",
+          "count": 2,
+          "microseconds": 149
+        },
+        {
+          "name": "wrapped_dynamic-slice.1",
+          "count": 6,
+          "microseconds": 114
+        },
+        {
+          "name": "wrapped_broadcast.7",
+          "count": 6,
+          "microseconds": 113
+        },
+        {
+          "name": "compare_convert_fusion",
+          "count": 144,
+          "microseconds": 111.00005999999986
+        },
+        {
+          "name": "wrapped_broadcast.5",
+          "count": 6,
+          "microseconds": 111
+        },
+        {
+          "name": "wrapped_broadcast.4",
+          "count": 2,
+          "microseconds": 97
+        },
+        {
+          "name": "add_select_fusion",
+          "count": 96,
+          "microseconds": 92.00003499999995
+        },
+        {
+          "name": "copy.36",
+          "count": 6,
+          "microseconds": 91
+        },
+        {
+          "name": "convert_multiply_fusion",
+          "count": 96,
+          "microseconds": 87.00003699999994
+        },
+        {
+          "name": "copy.40",
+          "count": 144,
+          "microseconds": 71.00007699999992
+        },
+        {
+          "name": "broadcast_compare_fusion",
+          "count": 96,
+          "microseconds": 71.00004399999996
+        },
+        {
+          "name": "wrapped_multiply.1",
+          "count": 96,
+          "microseconds": 66.00004199999992
+        },
+        {
+          "name": "add_sqrt_fusion",
+          "count": 96,
+          "microseconds": 63.000035999999966
+        },
+        {
+          "name": "wrapped_broadcast.6",
+          "count": 6,
+          "microseconds": 58
+        },
+        {
+          "name": "wrapped_add.2",
+          "count": 144,
+          "microseconds": 56.000087999999934
+        },
+        {
+          "name": "copy.78",
+          "count": 96,
+          "microseconds": 51.000055999999944
+        },
+        {
+          "name": "broadcast_add_fusion",
+          "count": 96,
+          "microseconds": 46.00005699999994
+        },
+        {
+          "name": "select_atan2_fusion",
+          "count": 2,
+          "microseconds": 43
+        },
+        {
+          "name": "iota_add_fusion",
+          "count": 6,
+          "microseconds": 14
+        },
+        {
+          "name": "wrapped_multiply",
+          "count": 6,
+          "microseconds": 9.000001
+        },
+        {
+          "name": "wrapped_iota",
+          "count": 2,
+          "microseconds": 9
+        },
+        {
+          "name": "sine_negate_fusion",
+          "count": 2,
+          "microseconds": 6
+        },
+        {
+          "name": "copy.79",
+          "count": 2,
+          "microseconds": 4
+        },
+        {
+          "name": "cosine_bitcast_fusion",
+          "count": 2,
+          "microseconds": 4
+        },
+        {
+          "name": "copy.34",
+          "count": 6,
+          "microseconds": 3.000003
+        },
+        {
+          "name": "copy.72",
+          "count": 6,
+          "microseconds": 3.0000029999999995
+        },
+        {
+          "name": "wrapped_broadcast.1",
+          "count": 2,
+          "microseconds": 2
+        },
+        {
+          "name": "wrapped_add.1",
+          "count": 6,
+          "microseconds": 1.0000049999999998
+        },
+        {
+          "name": "add_select_fusion.1",
+          "count": 6,
+          "microseconds": 1.0000049999999996
+        },
+        {
+          "name": "wrapped_broadcast.2",
+          "count": 2,
+          "microseconds": 1.000001
+        },
+        {
+          "name": "copy.54",
+          "count": 2,
+          "microseconds": 2e-06
+        }
+      ],
+      "host_events": [
+        {
+          "name": "ThunkExecutor::Execute",
+          "count": 4999,
+          "microseconds": 390543
+        },
+        {
+          "name": "ThunkExecutor::Execute (wait for completion)",
+          "count": 2,
+          "microseconds": 328089
+        },
+        {
+          "name": "PjitFunction(jit(<lambda>))",
+          "count": 4,
+          "microseconds": 262
+        }
+      ]
+    },
+    "candidate_transpose": {
+      "annotation_microseconds": 345044,
+      "hlo_events": [
+        {
+          "name": "cond.1.clone.6",
+          "count": 1536,
+          "microseconds": 92005
+        },
+        {
+          "name": "multiply_select_fusion",
+          "count": 1464,
+          "microseconds": 90212
+        },
+        {
+          "name": "convert_multiply_fusion",
+          "count": 1536,
+          "microseconds": 40153
+        },
+        {
+          "name": "select_multiply_fusion.1",
+          "count": 1536,
+          "microseconds": 32161
+        },
+        {
+          "name": "select_multiply_fusion.2",
+          "count": 1536,
+          "microseconds": 31665
+        },
+        {
+          "name": "convert_subtract_fusion.1",
+          "count": 1536,
+          "microseconds": 26796
+        },
+        {
+          "name": "wrapped_reduce-window.1",
+          "count": 1536,
+          "microseconds": 17014
+        },
+        {
+          "name": "broadcast_divide_fusion",
+          "count": 1536,
+          "microseconds": 16981
+        },
+        {
+          "name": "copy.14",
+          "count": 1536,
+          "microseconds": 15109
+        },
+        {
+          "name": "cond.31",
+          "count": 144,
+          "microseconds": 11141.000034000004
+        },
+        {
+          "name": "while.64",
+          "count": 96,
+          "microseconds": 9438
+        },
+        {
+          "name": "wrapped_reduce-window",
+          "count": 1536,
+          "microseconds": 9050
+        },
+        {
+          "name": "broadcast_select_fusion",
+          "count": 1536,
+          "microseconds": 5827
+        },
+        {
+          "name": "while.28",
+          "count": 2,
+          "microseconds": 4526
+        },
+        {
+          "name": "reduce_bitcast_fusion",
+          "count": 1536,
+          "microseconds": 1976.000075000004
+        },
+        {
+          "name": "wrapped_scatter",
+          "count": 1536,
+          "microseconds": 1382.0003900000104
+        },
+        {
+          "name": "divide_sqrt_fusion.1",
+          "count": 1536,
+          "microseconds": 1049.0006869999993
+        },
+        {
+          "name": "convert_bitcast_fusion",
+          "count": 1536,
+          "microseconds": 1025.0007179999989
+        },
+        {
+          "name": "reduce_convert_fusion",
+          "count": 1536,
+          "microseconds": 887.0008139999981
+        },
+        {
+          "name": "divide_sqrt_fusion.2",
+          "count": 1536,
+          "microseconds": 862.000815999998
+        },
+        {
+          "name": "copy.5",
+          "count": 72,
+          "microseconds": 849
+        },
+        {
+          "name": "while.59",
+          "count": 6,
+          "microseconds": 785
+        },
+        {
+          "name": "wrapped_add.3",
+          "count": 1536,
+          "microseconds": 773.0009199999978
+        },
+        {
+          "name": "broadcast_multiply_fusion",
+          "count": 96,
+          "microseconds": 760
+        },
+        {
+          "name": "copy.12",
+          "count": 1536,
+          "microseconds": 759.0009189999978
+        },
+        {
+          "name": "convert_subtract_fusion",
+          "count": 768,
+          "microseconds": 477.0003329999992
+        },
+        {
+          "name": "select_multiply_fusion",
+          "count": 768,
+          "microseconds": 431.0003799999991
+        },
+        {
+          "name": "bitcast_dynamic-update-slice_fusion.1",
+          "count": 768,
+          "microseconds": 405.0004019999991
+        },
+        {
+          "name": "bitcast_dynamic-update-slice_fusion",
+          "count": 768,
+          "microseconds": 392.000411999999
+        },
+        {
+          "name": "while.58",
+          "count": 2,
+          "microseconds": 363
+        },
+        {
+          "name": "bitcast_concatenate_fusion",
+          "count": 2,
+          "microseconds": 328
+        },
+        {
+          "name": "select_dynamic-slice_fusion",
+          "count": 6,
+          "microseconds": 316
+        },
+        {
+          "name": "wrapped_add",
+          "count": 768,
+          "microseconds": 314.0005049999989
+        },
+        {
+          "name": "divide_sqrt_fusion",
+          "count": 768,
+          "microseconds": 302.0005199999988
+        },
+        {
+          "name": "copy.51",
+          "count": 768,
+          "microseconds": 298.00052499999885
+        },
+        {
+          "name": "copy.52",
+          "count": 768,
+          "microseconds": 285.00049999999885
+        },
+        {
+          "name": "copy.50",
+          "count": 768,
+          "microseconds": 259.0005269999988
+        },
+        {
+          "name": "copy",
+          "count": 2,
+          "microseconds": 245
+        },
+        {
+          "name": "wrapped_broadcast.4",
+          "count": 2,
+          "microseconds": 169
+        },
+        {
+          "name": "copy.1",
+          "count": 2,
+          "microseconds": 141
+        },
+        {
+          "name": "select_dynamic-slice_fusion.1",
+          "count": 6,
+          "microseconds": 122
+        },
+        {
+          "name": "select_dynamic-slice_fusion.2",
+          "count": 6,
+          "microseconds": 122
+        },
+        {
+          "name": "add_select_fusion",
+          "count": 96,
+          "microseconds": 107.00002099999996
+        },
+        {
+          "name": "wrapped_broadcast.5",
+          "count": 6,
+          "microseconds": 103
+        },
+        {
+          "name": "wrapped_broadcast.3",
+          "count": 2,
+          "microseconds": 102
+        },
+        {
+          "name": "wrapped_multiply.1",
+          "count": 96,
+          "microseconds": 97.00002099999998
+        },
+        {
+          "name": "copy.35",
+          "count": 144,
+          "microseconds": 91.00007499999994
+        },
+        {
+          "name": "copy.32",
+          "count": 6,
+          "microseconds": 85
+        },
+        {
+          "name": "convert_multiply_fusion.1",
+          "count": 96,
+          "microseconds": 84.00002699999996
+        },
+        {
+          "name": "wrapped_broadcast",
+          "count": 2,
+          "microseconds": 83
+        },
+        {
+          "name": "compare_convert_fusion",
+          "count": 144,
+          "microseconds": 82.00007699999992
+        },
+        {
+          "name": "broadcast_add_fusion",
+          "count": 96,
+          "microseconds": 68.00003699999995
+        },
+        {
+          "name": "broadcast_compare_fusion",
+          "count": 96,
+          "microseconds": 68.00002799999999
+        },
+        {
+          "name": "wrapped_add.2",
+          "count": 144,
+          "microseconds": 67.00008199999989
+        },
+        {
+          "name": "add_sqrt_fusion",
+          "count": 96,
+          "microseconds": 65.00003799999996
+        },
+        {
+          "name": "wrapped_broadcast.6",
+          "count": 6,
+          "microseconds": 62
+        },
+        {
+          "name": "copy.66",
+          "count": 96,
+          "microseconds": 43.00006099999999
+        },
+        {
+          "name": "select_atan2_fusion",
+          "count": 2,
+          "microseconds": 26
+        },
+        {
+          "name": "cosine_bitcast_fusion",
+          "count": 2,
+          "microseconds": 10
+        },
+        {
+          "name": "copy.68",
+          "count": 6,
+          "microseconds": 6.000002
+        },
+        {
+          "name": "iota_add_fusion",
+          "count": 6,
+          "microseconds": 6
+        },
+        {
+          "name": "wrapped_add.1",
+          "count": 6,
+          "microseconds": 5.000001
+        },
+        {
+          "name": "wrapped_multiply",
+          "count": 6,
+          "microseconds": 4.000002
+        },
+        {
+          "name": "sine_negate_fusion",
+          "count": 2,
+          "microseconds": 4
+        },
+        {
+          "name": "wrapped_broadcast.1",
+          "count": 2,
+          "microseconds": 2
+        },
+        {
+          "name": "wrapped_iota",
+          "count": 2,
+          "microseconds": 2
+        },
+        {
+          "name": "copy.67",
+          "count": 2,
+          "microseconds": 2
+        },
+        {
+          "name": "wrapped_broadcast.2",
+          "count": 2,
+          "microseconds": 1.000001
+        },
+        {
+          "name": "copy.62",
+          "count": 6,
+          "microseconds": 5.999999999999999e-06
+        },
+        {
+          "name": "copy.45",
+          "count": 2,
+          "microseconds": 2e-06
+        }
+      ],
+      "host_events": [
+        {
+          "name": "ThunkExecutor::Execute",
+          "count": 7235,
+          "microseconds": 484723
+        },
+        {
+          "name": "ThunkExecutor::Execute (wait for completion)",
+          "count": 2,
+          "microseconds": 341542
+        },
+        {
+          "name": "PjitFunction(jit(<lambda>))",
+          "count": 4,
+          "microseconds": 256
+        }
+      ]
+    }
+  }
+}

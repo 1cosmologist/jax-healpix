@@ -1,0 +1,442 @@
+diff --git a/README.md b/README.md
+index 6a3a4a2..2828e3f 100644
+--- a/README.md
++++ b/README.md
+@@ -2,16 +2,16 @@
+ 
+ This project is building a JAX-native implementation of HEALPix, using
+ healpy 1.18.1 as its initial compatibility reference. Geometry and packed-alm
+-layout helpers and internal longitude transforms are available; complete
+-spherical transforms are not yet implemented.
++layout helpers and internal longitude and scalar latitude transforms are
++available; complete spherical transforms are not yet implemented.
+ Plotting and display projections are outside its scope.
+ 
+ See the [roadmap](docs/plan/README.md), [task tracker](docs/plan/tracker.md),
+ [validation contract](docs/plan/validation.md),
+ [compatibility inventory](docs/compatibility.md), and
+ [geometry and coefficient layout](docs/layout.md).
+-[Longitude transform conventions](docs/longitude.md) describe the internal
+-Fourier operators.
++[Longitude](docs/longitude.md) and [latitude](docs/latitude.md) document the
++internal transform operators.
+ Reference fixtures and benchmark instructions are documented in
+ [tests/FIXTURES.md](tests/FIXTURES.md) and [benchmarks/README.md](benchmarks/README.md).
+ 
+diff --git a/benchmarks/README.md b/benchmarks/README.md
+index 6ac514c..61203cf 100644
+--- a/benchmarks/README.md
++++ b/benchmarks/README.md
+@@ -115,3 +115,32 @@ they are useful for observing compilation growth, not for a production parity
+ claim. JAX's actual worker count, compilation count, per-call peak live memory
+ and GPU behavior remain unmeasured. End-to-end healpy transform impact cannot
+ be measured until step 04 composes the spherical transform.
++
++## Latitude stages
++
++`latitude.py` compares both unweighted scalar Legendre directions against
++DUCC `alm2leg` and `leg2alm` on all HEALPix rings, using seeded complex128
++inputs with L=M=3N−1. For example:
++
++```sh
++JAX_ENABLE_X64=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
++/Users/shamik/opt/cmbenv/mac-0.0.1/conda/bin/python benchmarks/latitude.py \
++  --nside 256 --threads 1 --samples 5 --output benchmarks/results/latitude_vectorized_n256_threads1.json
++```
++
++Normal runs check outputs and retain synchronized raw samples, compilation,
++transfers and ratios. Use at least 20 samples, or five for expensive cases.
++`--accuracy-only` performs one compiled call in each direction and records a
++single first execution and reference timing; these single calls are not a
++benchmark. Current runs checkpoint after each completed direction and set
++`complete` only after both pass. Records include global errors and, in runs
++produced by the current runner, maximum errors by ring and order for synthesis
++and by degree and order for the transpose. The runner records compiler-reported argument, output,
++temporary and generated-code sizes when available; these are not a measurement
++of peak live memory. JAX worker counts, true compilation counts, peak live
++memory, production threading and GPU behavior remain unmeasured. These stage
++comparisons cannot establish end-to-end healpy transform performance.
++The `latitude_n*` records predate the vectorized recurrence; the newer
++`latitude_vectorized_n*` records use the current implementation and default
++256-ring tile. The older timing records use 32-ring tiles, so those comparisons
++include the effects of tiling and the rescaling change as well as vectorization.
+diff --git a/docs/compatibility.md b/docs/compatibility.md
+index 9ad59f1..a2f5d6a 100644
+--- a/docs/compatibility.md
++++ b/docs/compatibility.md
+@@ -103,6 +103,15 @@ against direct sums and DUCC; FP32 is checked separately. Full spherical
+ transforms and their healpy compatibility remain pending step 04. The user
+ deferred the outstanding step 00 and 01 qualification while this work proceeds.
+ 
++## Step 03 internal operators
++
++The [latitude operators](latitude.md) are unweighted internal scalar stages,
++not healpy public names. They require complex128 and JAX x64. Their phase and
++packed layout are checked against SciPy and DUCC; they do not yet provide the
++public `alm2map` or `map2alm` behavior, which remains pending step 04. Stage
++performance and the remaining qualification limits are in the
++[tracker](plan/tracker.md).
++
+ | Reference name | Signature / kind | Owner (roadmap / tests) | Status |
+ |---|---|---|---|
+ | `healpy.Alm` | `()` | 01 / test_pixelfunc, test_sphtfunc | partial |
+diff --git a/docs/plan/02-longitude.md b/docs/plan/02-longitude.md
+index 9110438..2580635 100644
+--- a/docs/plan/02-longitude.md
++++ b/docs/plan/02-longitude.md
+@@ -1,5 +1,9 @@
+ # 02 · Exact longitude transforms
+ 
++The initial implementation is the accuracy reference. For the next work use
++the [priority queue](05-scaling.md) and [longitude tasks](05b-longitude.md).
++Keep the [operator contract](../longitude.md) fixed across implementations.
++
+ **Needs 01.** Deliver internal map-to-mode and mode-to-map kernels with final axes ring and nonnegative m. No quadrature weights here.
+ 
+ 1. For a ring of length n use the unnormalized forward DFT at bin m modulo n times exp(−i m φ₀). For the reverse apply the opposite phase, accumulate signed modes into bins modulo n, and compensate inverse FFT normalization. Include negative modes by conjugation for a real field. Count m=0 once. Preserve collisions, including Nyquist.
+diff --git a/docs/plan/03-latitude.md b/docs/plan/03-latitude.md
+index 9d52854..2216628 100644
+--- a/docs/plan/03-latitude.md
++++ b/docs/plan/03-latitude.md
+@@ -1,5 +1,9 @@
+ # 03 · Scalar Legendre transforms
+ 
++The initial implementation is the accuracy reference. For the next work use
++the [priority queue](05-scaling.md) and [latitude tasks](05a-latitude.md).
++Keep the [operator contract](../latitude.md) fixed across implementations.
++
+ **Needs 01.** Deliver alm-to-ring-mode synthesis and its transpose for spin zero. Use the normalization of complex spherical harmonics at longitude zero.
+ 
+ 1. Start at λ₀₀ = 1/√(4π). Generate the diagonal from the previous diagonal with factor −sinθ √((2m+1)/(2m)), then λₘ₊₁,ₘ = cosθ √(2m+3) λₘₘ. For ℓ ≥ m+2 use A(ℓ,m) = √((4ℓ²−1)/(ℓ²−m²)) and λℓₘ = A(ℓ,m)[cosθ λℓ₋₁,ₘ − λℓ₋₂,ₘ/A(ℓ−1,m)].
+diff --git a/docs/plan/04-scalar.md b/docs/plan/04-scalar.md
+index 4987f82..936c83f 100644
+--- a/docs/plan/04-scalar.md
++++ b/docs/plan/04-scalar.md
+@@ -1,5 +1,10 @@
+ # 04 · First scalar HEALPix transforms
+ 
++Follow the [optimization queue](05-scaling.md) for scheduling. Use the fastest
++verified path for each direction, retaining a general fallback where required.
++Record which variants were composed. An inconclusive experiment or missing
++GPU does not block scalar correctness work. Return to Q1 for qualification.
++
+ **Needs 02 and 03.** Deliver RING scalar alm2map and uniform map2alm(iter=0). Mark other options pending in the ledger. Unsupported calls must fail clearly.
+ 
+ 1. Compose latitude synthesis with longitude synthesis as S. Compose the reverse stages as the packed-real adjoint S*. Implement uniform analysis as (4π/12N²) S*. Infer L and M using healpy conventions, including default analysis L = 3N−1. Validate lengths and component dispatch outside the kernel.
+diff --git a/docs/plan/05-scaling.md b/docs/plan/05-scaling.md
+index 5481ff0..f503ad6 100644
+--- a/docs/plan/05-scaling.md
++++ b/docs/plan/05-scaling.md
+@@ -1,9 +1,138 @@
+-# 05 · Resolve scaling risks before expanding the transform
++# 05 · Optimize the scalar transform one change at a time
+ 
+-**Needs 04.** Keep its reference path in tests. Change one bottleneck at a time and rerun the numerical suite after each change.
++## What costs time
+ 
+-1. Profile compiled program size, number of FFT lengths, peak temporaries, kernel launches and time by stage. Compare exact grouped FFTs with bucketed Bluestein convolution for differing polar lengths. For the latter, retain each ring's own chirp and pad the convolution to at least 2n−1. Reuse chirps. Compare against 02 including prime factors and alias collisions. Select by measured compile, memory and execution cost.
+-2. Exploit north/south parity (−1)^(ℓ+m) for scalar latitude work. Count the equator once. Tune fixed tiles, scan loops and reductions. Avoid recompilation per order and unrolled Python loops over rings. Bound inactive triangular work. Introduce polar skipping only with quantified error limits and a comparison with skipping disabled.
+-3. Budget O(N²) total storage at L proportional to N and O(N³) or better arithmetic. Include plan cache, batching, gradients and compilation in the memory report. Checkpoint or implement validated linear transpose rules if reverse mode retains recurrence history. Keep device-specific tuning behind the same pure interface.
++At NSIDE 512 and L = M = 1535, latitude accounts for over 99% of the sum
++of the two warm JAX stage medians in either direction. Start there. Longitude
++has a separate cold-start problem. These are independent stage timings on
++CPU, with DUCC using one thread. The JAX worker count is unknown.
+ 
+-**Tests and exit** — Re-run 02–04 with incomplete tiles, varying batch sizes and repeated calls. Compare alias-heavy caps, near-zero modes and high L. Run the validation matrix on CPU and an FP64-capable GPU. Compare healpy scalar synthesis and iter=0 analysis, plus DUCC. Deliver profiles, selected tile strategy, peak bytes, compile counts, ratios and unresolved gaps. If slower, identify the dominant stage and schedule a measured revision. Keep the parity gate open until it passes.
++| FP64 stage | JAX warm median | DUCC warm median | JAX / DUCC | JAX lowering + compilation |
++|---|---:|---:|---:|---:|
++| Latitude synthesis, alm2leg | 13.325 s | 225.64 ms | 59.06 | 70.31 + 97.63 ms |
++| Latitude transpose, leg2alm | 13.454 s | 179.11 ms | 75.12 | 37.53 + 95.32 ms |
++| Longitude analysis, map2leg | 30.92 ms | 32.55 ms | 0.95 | 2.85 + 6.08 s |
++| Longitude synthesis, leg2map | 35.65 ms | 31.64 ms | 1.13 | 5.36 + 13.63 s |
++
++Sources are the [vectorized latitude run](../../benchmarks/results/latitude_vectorized_n512_threads1.json)
++with five samples and [longitude repeat](../../benchmarks/results/longitude_n512_threads1_repeat.json)
++with 20. The [first longitude run](../../benchmarks/results/longitude_n512_threads1.json)
++gave ratios 0.93 and 1.17. Regional wrappers have different assembly costs.
++Do not add their times to estimate a full call.
++
++- **Latitude** already uses compiled JAX loops. Each degree sweeps a tile of
++  256 rings by all orders, including orders above that degree. Both hemispheres
++  repeat the recurrence. The CPU optimized HLO at N=128 retained a power
++  operation inside the degree loop for general exponent recovery. Repeated
++  coefficient calculations, state traffic and packed output updates are other
++  candidates for profiling. Their individual time shares are unknown.
++  A five-sample N=128 diagnostic changing only 256 rings to 32 increased
++  synthesis from 234 to 440 ms and transpose from 232 to 512 ms. Reproduce
++  before relying on this local observation. See also the earlier
++  [loop comparison](../../benchmarks/results/latitude_vectorization_ab_threads1.json).
++- **Longitude** traces one Python group per distinct ring length. At N=512
++  this produces 511 polar pairs plus one batched equatorial block. The loop
++  expands the compiled program. Warm execution runs compiled FFTs. Reducing
++  compilation must be weighed against the extra FFTs of a convolution method.
++
++## How to take a task
++
++1. Read [AGENTS.md](../../AGENTS.md), [validation](validation.md) and the
++   first open [queue item](tracker.md#optimization-queue). Describe that
++   change and obtain approval before writing code. Preserve local work.
++2. Run **P0** once. Then take [L1–L7](05a-latitude.md) in order, followed
++   by [F1–F4](05b-longitude.md), [04](04-scalar.md) and **Q1**. Latitude
++   and longitude share the baseline and can be investigated independently.
++   L6 depends on a passing L5 and F4 on a passing F3. If either prerequisite
++   fails, record the failure, retain the verified path and skip its dependent
++   experiment. Keep other work moving.
++3. Compare each change against both the last accepted variant and DUCC on
++   identical inputs. Keep the initial methods available as test references.
++   Document new code and change only the assigned algorithm or measurement.
++   Keep experimental dispatch internal. Never call a reference library from
++   a compiled kernel.
++4. Apply the checks below. Update the tracker with task ID, changed files,
++   commands, baseline and candidate identifiers, raw record links, error
++   changes, time ratios, memory, decision, remaining risks and next task.
++   Update the [ledger](../compatibility.md) for observable differences.
++
++## P0 Reproduce the baseline
++
++Use the checkout being optimized, including current local files. Record HEAD
++and the working tree differences so a later agent can reconstruct the baseline.
++From the repository root run the relevant commands in a fresh shell. Use a
++new output directory for each variant and retain the records with the handoff.
++
++```sh
++PYTHON=/Users/shamik/opt/cmbenv/mac-0.0.1/conda/bin/python
++export JAX_ENABLE_X64=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
++export PYTHONPATH="$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
++OUT=$(mktemp -d /private/tmp/jax-healpix.XXXXXX)
++echo "$OUT"
++"$PYTHON" -m pytest -q tests/test_latitude.py tests/test_longitude.py
++"$PYTHON" benchmarks/latitude.py --nside 128 --tile-size 256 --threads 1 --samples 5 --output "$OUT/latitude128.json"
++"$PYTHON" benchmarks/longitude.py --nside 16 --threads 1 --samples 20 --output "$OUT/longitude16.json"
++```
++
++1. Confirm seed 1729, x64, versions, backend, hardware and thread settings.
++   Use N=128 latitude and N=16 longitude for quick diagnostics. Repeat the
++   relevant stage at N=256 and 512 before selecting a default. Change output
++   names with each size. Preflight memory before larger runs.
++2. Inspect the lowered and optimized program separately from timing runs.
++   For CPU, set `XLA_FLAGS=--xla_dump_to=$OUT/hlo` before starting a fresh
++   benchmark process. Locate the degree loop, exponent recovery, gathers,
++   scatters, copies and distinct FFT shapes. Record program size and use
++   a device profile for time attribution. IR operation counts alone cannot
++   measure elapsed time. Record unavailable instrumentation explicitly.
++3. Check that the benchmark calls the intended variant. The latitude script
++   currently passes arbitrary theta arrays and longitude regional wrappers
++   rebuild their own groups. When introducing specialized paths, add an
++   explicit comparison through those paths and keep the general controls.
++   Time plan construction and transfers separately. Verify repeated calls
++   on changed inputs with the same shapes reuse the executable.
++4. Exit with reproducible controls for both directions and a record of known
++   gaps. Never overwrite the original benchmark records.
++
++## Checks for every experiment
++
++- Run the affected test module, then the full x64 suite with
++  `"$PYTHON" -m pytest -q`. Follow [validation](validation.md) for the size
++  matrix, batches, precision, reference conventions and derivatives. Exclude
++  NSIDE 3. Test eager, JIT, incomplete tiles and repeated calls. Keep weights
++  outside both stages. Test unchanged inputs and no host callbacks.
++- Compare each direction independently. Keep existing stricter tests. Small
++  FP64 starts at absolute 1e−12 plus relative 1e−11, adjoint residual ≤1e−11.
++  Large nonzero outputs require relative L2 ≤1e−10 and maximum absolute error
++  ≤1e−9 times the reference peak. Check zeros by absolute leakage, finiteness,
++  worst indices and error by ring, degree or order. Investigate deterioration
++  even within budget. N=512 latitude relative L2 was 9.44e−13 and 8.07e−13.
++  Never relax tolerances to accept a candidate.
++- Synchronize outputs, warm up three times, collect 20 samples or five for
++  expensive cases. Report median, p95, lowering, compilation, first execution,
++  resident and host-to-host times. Repeat close calls in fresh processes.
++  Investigate regressions above 5%. Report plan bytes, compiler temporaries
++  and measured peak live bytes separately, including gradients and batching.
++- Keep a candidate when accuracy holds and the targeted benefit repeats.
++  Report tradeoffs by direction and size. If a change loses or is within
++  noise, keep the simpler verified path and record the result. Never multiply
++  arithmetic savings together to predict wall-clock speedup.
++
++## Q1 Qualify the composed transform
++
++1. After 04, compare scalar synthesis with healpy alm2map and uniform analysis
++   with map2alm(iter=0), with matching band limits, no smoothing or extra
++   weights. Apply pixel area once in analysis. Compare against DUCC stages
++   and full operators separately. Include random, masked and single-mode cases.
++2. Follow the full [qualification matrix](validation.md) on one-thread and
++   tuned CPUs and an FP64 GPU. Include N=256, 512, 1024 and larger cases after
++   memory preflight. Record skips, actual worker counts where available,
++   executable counts, kernel launches, transfer costs and plan reuse.
++3. Check O(N²) storage at L proportional to N, including caches and gradients
++   for fixed batch size, and O(N³) or better arithmetic. If autodiff retains
++   degree history, measure checkpointing or a separately verified linear
++   transpose. Preserve angle derivatives. Check complex cotangent conventions.
++4. Report each workload separately. Require repeated median candidate/reference
++   ≤1 for each claimed comparison, with accuracy and memory gates satisfied.
++   Report CPU and GPU results separately. Leave missing evidence open. For
++   any remaining slowdown name the largest measured cost and the next
++   single experiment. Stage timing alone cannot establish healpy parity.
+diff --git a/docs/plan/README.md b/docs/plan/README.md
+index 6a27091..b1694fc 100644
+--- a/docs/plan/README.md
++++ b/docs/plan/README.md
+@@ -4,6 +4,10 @@ Build a JAX implementation that can replace `import healpy as hp` with `import j
+ 
+ See the [task tracker](tracker.md) for current progress and handoff notes.
+ 
++**Current priority** — Read the [performance diagnosis and task queue](05-scaling.md).
++Start with P0, then take one latitude task at a time. The numbers identify
++roadmap documents. Stage optimization can start before scalar integration.
++
+ ## What to build first
+ 
+ Prove scalar synthesis and analysis on real HEALPix rings before expanding the API. Use DUCC's separable operator structure and healpy's public behavior. Preserve libsharp's distinction between an adjoint and weighted analysis. The highest risks are polar FFT lengths, stable high-degree recurrences, and compilation size. Measure all three before building polarization on top.
+@@ -16,8 +20,8 @@ Give an implementer this index, the [validation contract](validation.md), [refer
+ | [01 Layout](01-layout.md) | 00 | Alm indexing and ring descriptors |
+ | [02 Longitude](02-longitude.md) | 01 | Exact per-ring Fourier operators |
+ | [03 Latitude](03-latitude.md) | 01 | Stable scalar Legendre operators |
+-| [04 Scalar SHT](04-scalar.md) | 02, 03 | First usable map and alm transforms |
+-| [05 Scaling](05-scaling.md) | 04 | Bounded memory, compile cost and GPU evidence |
++| [04 Scalar SHT](04-scalar.md) | 02, 03 | Compose the best verified stage implementations |
++| [05 Scaling](05-scaling.md) | 02, 03 for stages, 04 for final comparison | Stage optimization, bounded memory, compile cost and GPU evidence |
+ | [06 Spin](06-spin.md) | 04, 05 for scale | Polarization, spin and derivatives |
+ | [07 Analysis](07-analysis.md) | 04, 06 for polarization | Weights, iterations, masks and LSQR |
+ | [08 Pixels](08-pixels.md) | 01 | Angles, vectors, ordering and interpolation |
+diff --git a/docs/plan/tracker.md b/docs/plan/tracker.md
+index 93c95bc..f0ad532 100644
+--- a/docs/plan/tracker.md
++++ b/docs/plan/tracker.md
+@@ -11,9 +11,9 @@ each handoff. Obtain approval for code changes as required by [AGENTS.md](../../
+ - [ ] [00 Reference harness](00-reference.md) — in progress; see below.
+ - [ ] [01 Layout](01-layout.md) — implementation and initial comparisons complete; qualification remains open.
+ - [x] [02 Longitude](02-longitude.md) — small-FP64 implementation and stage checks complete; 01 qualification deferred by user.
+-- [ ] [03 Latitude](03-latitude.md) — ready under the user's deferral of 01 qualification.
+-- [ ] [04 Scalar SHT](04-scalar.md) — needs 03.
+-- [ ] [05 Scaling](05-scaling.md) — blocked on 04.
++- [x] [03 Latitude](03-latitude.md) — FP64 stage checks complete; scaling and full-transform qualification remain open.
++- [ ] [04 Scalar SHT](04-scalar.md) — ready, scheduled after stage experiments.
++- [ ] [05 Scaling](05-scaling.md) — stage work ready, final qualification needs 04.
+ - [ ] [06 Spin](06-spin.md) — needs 04 and the scaling design from 05.
+ - [ ] [07 Analysis](07-analysis.md) — needs 04 and 06 for polarization.
+ - [ ] [08 Pixels](08-pixels.md) — ready under the user's deferral of 01 qualification; can proceed alongside 03.
+@@ -86,7 +86,7 @@ each handoff. Obtain approval for code changes as required by [AGENTS.md](../../
+   step 01; see the [ledger](../compatibility.md) for known differences.
+ - [ ] Complete performance qualification and instrumentation: actual JAX worker
+   count, compilation count, peak live memory, GPU and production threading are
+-  unmeasured. Step 02 consumes the documented layout; step 03 has yet to do so.
++  unmeasured. Steps 02 and 03 consume the documented layout.
+ 
+ The expanded geometry test checks every RING and NESTED pixel at NSIDE 32, 64,
+ 128, 256 and 512 against healpy; all 13 cases passed. The x64 one-thread full
+@@ -132,6 +132,65 @@ explicitly deferred the remaining 00 and 01 work; the 02 checkmark does not
+ qualify those steps. The x64 one-thread full suite passed 161 tests; a Meson
+ install into a temporary prefix imported and exercised the longitude module.
+ 
++## Step 03 detail
++
++- Implemented unweighted complex128 synthesis and transpose with scaled
++  recurrence states and ring tiling. The [latitude contract](../latitude.md)
++  records the basis, packed axes and limitations for step 04.
++- The dedicated suite passed 16 tests, including SciPy modes, both directions
++  against DUCC, project ring geometry, truncated orders, JIT, batching,
++  adjoints, derivatives, full rings at NSIDE 128 and 256, and recovery of a
++  tiny polar diagonal at degree 2700. NSIDE 512, L=M=1535 passed a separate
++  full-ring accuracy run. The full suite passed 177 tests with x64 and
++  one-thread environment settings. A temporary Meson installation was exercised.
++- With one-thread environment settings and DUCC explicitly using one thread,
++  NSIDE 128 relative L2 errors were 2.09e-13 and 1.67e-13, and NSIDE 256
++  errors were 3.63e-13 and 5.96e-13, for synthesis and transpose respectively.
++  At NSIDE 512 they were 9.44e-13 and 8.07e-13, with peak-scaled maximum
++  errors 2.17e-11 and 5.27e-12. These random full-ring FP64 cases meet the
++  planned global accuracy budgets, not a general accuracy guarantee.
++- Five synchronized samples at NSIDE 128 gave warm median stage times of
++  1.022 and 1.078 seconds, 157 and 215 times DUCC. At NSIDE 256 the medians
++  were 8.991 and 8.917 seconds, 217 and 269 times DUCC. The NSIDE 512
++  accuracy-only run took 65.98 and 68.23 seconds for the first execution;
++  those single calls are not benchmark medians. The stage is far from CPU
++  performance parity in these cases; end-to-end healpy performance remains
++  unknown until step 04. Actual JAX worker count, tuned production threading,
++  GPU behavior and per-call peak live memory remain unmeasured.
++- Compiler-reported temporary buffers grew from 3.15 and 4.53 MB at NSIDE 128
++  to 50.35 and 70.02 MB at NSIDE 512. These figures exclude inputs, outputs
++  and unmeasured runtime overhead; they are not peak live-memory measurements.
++  Full records and error breakdowns are in [benchmarks/results](../../benchmarks/results).
++
++The latitude recurrence has since been changed to update all orders together
++in one degree scan per ring tile. The implementation also uses multiplication
++by exact powers of two for rescaling and a 256-ring default tile. At NSIDE 256,
++five-sample warm medians fell from 8.991 to 1.675 seconds for synthesis and
++8.917 to 1.759 seconds for the transpose; these comparisons include all three
++changes. The updated directions were 52 and 69 times one-thread DUCC, and
++their relative L2 errors remained 3.63e-13 and 5.96e-13. Compiler-reported
++temporary buffers were 23.66 and 31.61 MB; peak live memory is unmeasured.
++
++An additional five-sample diagnostic held the tile and rescaling code fixed
++and compared the old and new loop structures before the NaN isolation fix.
++At NSIDE 256, synthesis
++medians fell from 2.231 to 1.665 seconds and transpose medians from 2.842 to
++1.743 seconds. Its [raw timings](../../benchmarks/results/latitude_vectorization_ab_threads1.json)
++are retained, but the temporary copy of the old implementation is not part of
++the repository. Neither comparison establishes GPU or healpy performance.
++The vectorized code also passes full-order degree-3071 comparisons against
++DUCC on nine NSIDE 1024 rings, including both polar regions and the equator;
++this is a selected-ring accuracy check, not a full-resolution timing. At NSIDE
++512, one first execution per direction took 14.29 and 14.06 seconds, versus
++65.98 and 68.23 seconds for the old implementation's single calls. The new
++compiler-reported temporary buffers were 72.48 and 97.83 MB, versus 50.35 and
++70.02 MB before; neither set measures peak live memory. The single calls are
++not a repeated timing benchmark. A subsequent five-sample NSIDE 512 run gave
++warm medians of 13.325 and 13.454 seconds, 59 and 75 times one-thread DUCC;
++relative L2 errors were 9.44e-13 and 8.07e-13. The revised latitude suite
++passed 19 tests, the full suite passed 180, and a temporary Meson installation
++was exercised.
++
+ ## Evidence and deviations
+ 
+ - Step 00's reference-only tests and original CPU baselines compare healpy,
+@@ -168,12 +227,32 @@ install into a temporary prefix imported and exercised the longitude module.
+   excluded from test cases; that probe and the NSIDE 3 grid cases were removed.
+   See the [ledger](../compatibility.md) for the historical observation.
+ 
++## Optimization queue
++
++Use the [shared checks and decision rules](05-scaling.md) for every row.
++Record the selected variant or reason for rejection and link the evidence
++beside each completed item. A completed experiment does not certify parity.
++
++- [ ] [P0](05-scaling.md#p0-reproduce-the-baseline) Freeze the comparison and profile the existing stages.
++- [ ] [L1](05a-latitude.md#l1-pair-the-hemispheres) Pair the hemispheres.
++- [ ] [L2](05a-latitude.md#l2-traverse-order-blocks) Traverse order blocks.
++- [ ] [L3](05a-latitude.md#l3-reuse-coefficients) Reuse recurrence coefficients.
++- [ ] [L4](05a-latitude.md#l4-separate-scaling-paths) Separate scaling paths.
++- [ ] [L5](05a-latitude.md#l5-derive-the-paired-recurrence) Derive and independently verify the paired recurrence.
++- [ ] [L6](05a-latitude.md#l6-benchmark-the-paired-recurrence) Evaluate the compiled paired recurrence.
++- [ ] [L7](05a-latitude.md#l7-profile-the-remaining-gap) Profile remaining latency and memory.
++- [ ] [F1](05b-longitude.md#f1-use-real-ffts) Evaluate real FFTs.
++- [ ] [F2](05b-longitude.md#f2-reuse-geometry) Reuse geometry and alias indices.
++- [ ] [F3](05b-longitude.md#f3-verify-one-bluestein-transform) Verify a single Bluestein transform.
++- [ ] [F4](05b-longitude.md#f4-batch-the-caps) Compare bucketed caps with exact lengths.
++- [ ] [04](04-scalar.md) Integrate verified variants and record the chosen paths.
++- [ ] [Q1](05-scaling.md#q1-qualify-the-composed-transform) Qualify accuracy, speed and memory.
++
+ ## Next handoff
+ 
+-The user deferred pending steps 00 and 01. Next, implement step 03 against the
+-[layout contract](../layout.md), or step 08 independently, after approval of
+-the relevant plan. Keep the outstanding reference, instrumentation and
+-compatibility work open. Use the specified conda Python and keep reference-only
+-tests offline. Exclude NSIDE 3 from test cases as requested; other planned
++The user deferred pending steps 00 and 01. Start with the first open item in
++the optimization queue. Step 08 remains independent. Keep the outstanding
++reference, instrumentation and compatibility work open. Use the specified
++conda Python and keep reference-only tests offline. Exclude NSIDE 3 from test cases as requested; other planned
+ non-power-of-two RING cases are unchanged. The compatibility ledger records
+ partial behavior, not full healpy compatibility.
+diff --git a/meson.build b/meson.build
+index af0a2cc..799f8b6 100644
+--- a/meson.build
++++ b/meson.build
+@@ -4,6 +4,7 @@ python = import('python').find_installation(pure: true)
+ python.install_sources(
+   'src/jax_healpix/__init__.py',
+   'src/jax_healpix/_longitude.py',
++  'src/jax_healpix/_latitude.py',
+   'src/jax_healpix/pixelfunc.py',
+   'src/jax_healpix/sphtfunc.py',
+   subdir: 'jax_healpix',
