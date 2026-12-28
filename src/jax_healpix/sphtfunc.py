@@ -1,12 +1,14 @@
-"""Packed spherical harmonic coefficient layout and resizing."""
+"""Packed coefficients and scalar spherical harmonic transforms."""
 
 import math
+import operator
 from numbers import Integral
 
 import jax
 import jax.numpy as jnp
+import numpy as np
 
-from .pixelfunc import _check_values, _require_x64
+from .pixelfunc import _check_values, _require_x64, _validate_nside, npix2nside
 
 
 def _half_product(a, b):
@@ -123,3 +125,119 @@ def resize_alm(alm, lmax, mmax, lmax_out, mmax_out):
     shared = (ell <= lmax) & (order <= mmax)
     old_indices = jnp.where(shared, Alm.getidx(lmax, ell, order), 0)
     return jnp.where(shared, alm[old_indices], jnp.zeros((), dtype=alm.dtype))
+
+
+def _scalar_synthesis(alm, nside, lmax, mmax, *, order_block_size=None,
+                      scaling_fast_path=False, phase_table=None):
+    """Apply the unweighted scalar synthesis operator to packed alms."""
+    from ._latitude import healpix_alm_to_modes
+    from ._longitude import modes_to_map
+
+    modes = healpix_alm_to_modes(alm, nside, lmax, mmax,
+                                order_block_size=order_block_size,
+                                scaling_fast_path=scaling_fast_path)
+    return modes_to_map(modes, nside, _phase_table=phase_table)
+
+
+def _scalar_adjoint(sky, nside, lmax, mmax, *, order_block_size=None,
+                    scaling_fast_path=False, phase_table=None):
+    """Apply the unweighted packed-real adjoint of scalar synthesis."""
+    from ._latitude import healpix_modes_to_alm
+    from ._longitude import map_to_modes
+
+    modes = map_to_modes(sky, nside, mmax, _phase_table=phase_table)
+    return healpix_modes_to_alm(modes, nside, lmax, mmax,
+                                order_block_size=order_block_size,
+                                scaling_fast_path=scaling_fast_path)
+
+
+def _transform_input(values, name, pol):
+    """Validate scalar or independent-component inputs at the API boundary."""
+    if np.ma.isMaskedArray(values) or (isinstance(values, (tuple, list)) and
+                                       any(np.ma.isMaskedArray(v) for v in values)):
+        raise NotImplementedError("masked arrays require the later analysis step")
+    values = jnp.asarray(values)
+    if values.ndim not in (1, 2) or values.shape[-1] == 0:
+        raise ValueError(f"{name} must be a nonempty array or stack of arrays")
+    if values.ndim == 2 and values.shape[0] == 0:
+        raise ValueError(f"{name} must contain at least one component")
+    if values.ndim == 2 and values.shape[0] > 1 and pol:
+        raise NotImplementedError("polarized transforms are not yet implemented; use pol=False for independent scalars")
+    return values
+
+
+def _synthesis_limits(size, lmax, mmax):
+    """Resolve healpy-style synthesis limits against the packed input size."""
+    lmax = None if lmax is None else operator.index(lmax)
+    mmax = None if mmax is None else operator.index(mmax)
+    if mmax is not None and mmax < 0:
+        mmax = None
+    if lmax is None or lmax < 0:
+        # healpy infers a full-order layout here, even when mmax was given.
+        lmax = Alm.getlmax(size)
+        mmax = lmax
+    if mmax is None or mmax > lmax:
+        mmax = lmax
+    if lmax < 0 or mmax < 0 or mmax > lmax or Alm.getsize(lmax, mmax) != size:
+        raise ValueError("wrong alm size or incompatible lmax and mmax")
+    return lmax, mmax
+
+
+def alm2map(alms, nside, lmax=None, mmax=None, pixwin=False, fwhm=0.0,
+            sigma=None, pol=True, inplace=False, verbose=True):
+    """Synthesize an FP64 RING map from packed scalar spherical harmonics.
+
+    With ``pol=False``, a two-dimensional input is a stack of independent
+    scalar alms. Polarization, smoothing and pixel windows are not supported.
+    Inputs are never modified. NSIDE and limits must be static under JIT;
+    JAX x64 must be enabled. The imaginary part of m=0 is ignored.
+    """
+    _require_x64()
+    nside = _validate_nside(nside)
+    check_max_nside(nside)
+    if pixwin or fwhm != 0 or (sigma is not None and sigma != 0):
+        raise NotImplementedError("pixel windows and smoothing are not yet implemented")
+    alm = _transform_input(alms, "alms", pol)
+    if alm.ndim == 2 and alm.shape[0] == 1 and pol:
+        raise TypeError("a single alm must be passed as a one-dimensional array")
+    lmax, mmax = _synthesis_limits(alm.shape[-1], lmax, mmax)
+    alm = alm.astype(jnp.complex128)
+    if alm.ndim == 1 and nside == 128 and lmax == mmax == 383:
+        # Only this full-order CPU workload has repeated composed evidence.
+        return jax.lax.platform_dependent(
+            alm,
+            cpu=lambda a: _scalar_synthesis(a, nside, lmax, mmax,
+                                            order_block_size=128, scaling_fast_path=True),
+            default=lambda a: _scalar_synthesis(a, nside, lmax, mmax),
+        )
+    return _scalar_synthesis(alm, nside, lmax, mmax)
+
+
+def map2alm(maps, lmax=None, mmax=None, iter=3, pol=True, use_weights=False,
+            datapath=None, gal_cut=0, use_pixel_weights=False, verbose=True):
+    """Analyze unmasked FP64 RING maps with uniform weights and ``iter=0``.
+
+    The healpy default of three iterations is retained but is not implemented,
+    so callers must explicitly pass ``iter=0``. With ``pol=False`` a stack is
+    treated as independent scalar maps. Masked/UNSEEN pixels, polarization,
+    galactic cuts and extra weights are not supported. NSIDE and limits must
+    be static under JIT, and JAX x64 must be enabled.
+    """
+    _require_x64()
+    if operator.index(iter) != 0:
+        raise NotImplementedError("only uniform map2alm(iter=0) is implemented")
+    if use_weights or use_pixel_weights or gal_cut != 0:
+        raise NotImplementedError("extra weights and galactic cuts are not yet implemented")
+    sky = _transform_input(maps, "maps", pol)
+    if jnp.issubdtype(sky.dtype, jnp.complexfloating):
+        raise ValueError("maps must contain real values")
+    if sky.ndim == 2 and sky.shape[0] == 1:
+        sky = sky[0]
+    nside = _validate_nside(npix2nside(sky.shape[-1]))
+    check_max_nside(nside)
+    lmax = 3 * nside - 1 if lmax is None else operator.index(lmax)
+    mmax = lmax if mmax is None else operator.index(mmax)
+    if lmax < 0 or not 0 <= mmax <= lmax:
+        raise ValueError("limits must satisfy 0 <= mmax <= lmax")
+    sky = sky.astype(jnp.float64)
+    return (4 * math.pi / (12 * nside * nside)) * _scalar_adjoint(sky, nside, lmax, mmax)

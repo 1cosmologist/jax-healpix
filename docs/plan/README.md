@@ -4,9 +4,10 @@ Build a JAX implementation that can replace `import healpy as hp` with `import j
 
 See the [task tracker](tracker.md) for current progress and handoff notes.
 
-**Current priority** — Read the [performance diagnosis and task queue](05-scaling.md).
-Start with P0, then take one latitude task at a time. The numbers identify
-roadmap documents. Stage optimization can start before scalar integration.
+**Current priority** — Qualify the composed scalar baseline under
+[Q1](05-scaling.md#q1-qualify-the-composed-transform). [Step 08](08-pixels.md)
+is independently available. The [optimization review](05c-optimization-review.md)
+records open numerical issues and next measurements.
 
 ## What to build first
 

@@ -1,0 +1,158 @@
+{
+  "metadata": {
+    "nside": 128,
+    "lmax": 383,
+    "mmax": 383,
+    "variant": "control",
+    "samples": 5,
+    "seed": 1729,
+    "python": "3.12.10 | packaged by conda-forge | (main, Apr 10 2025, 22:19:24) [Clang 18.1.8 ]",
+    "jax": "0.9.0.1",
+    "healpy": "1.18.1",
+    "numpy": "2.2.5",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "processor": "arm",
+    "backend": "cpu",
+    "devices": [
+      "TFRT_CPU_0"
+    ],
+    "backend_init_seconds": 0.023029083000000002,
+    "threads": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "XLA_FLAGS": null
+    },
+    "limitations": "Actual JAX workers, compilation counts, peak live memory and GPU performance are unmeasured."
+  },
+  "phase_setup": null,
+  "workloads": {
+    "alm2map": {
+      "host_to_device_seconds": 0.000152291,
+      "device_to_host_seconds": 0.000126958,
+      "lowering_seconds": 1.187000875,
+      "compilation_seconds": 2.8423747500000003,
+      "compile_requests": 1,
+      "compilation_count": null,
+      "first_execution_seconds": 0.212913125,
+      "warm_execution": {
+        "samples_seconds": [
+          0.205232708,
+          0.218277042,
+          0.217091375,
+          0.206734834,
+          0.224564334
+        ],
+        "median_seconds": 0.217091375,
+        "p95_seconds": 0.2233068756
+      },
+      "host_to_host": {
+        "samples_seconds": [
+          0.2103905,
+          0.203705625,
+          0.21564395800000002,
+          0.207274709,
+          0.220353459
+        ],
+        "median_seconds": 0.2103905,
+        "p95_seconds": 0.21941155880000002
+      },
+      "device_memory_stats": [
+        null
+      ],
+      "compiled_memory_bytes": {
+        "argument_size_in_bytes": 1182720,
+        "output_size_in_bytes": 1572864,
+        "alias_size_in_bytes": 0,
+        "temp_size_in_bytes": 11337416,
+        "generated_code_size_in_bytes": 0
+      },
+      "devices": [
+        "TFRT_CPU_0"
+      ],
+      "accuracy": {
+        "relative_l2": 2.6587550631398967e-14,
+        "max_absolute": 2.0580159798555542e-10,
+        "reference_peak": 697.5808525247381,
+        "worst_index": 10
+      },
+      "healpy": {
+        "first_seconds": 0.008241333,
+        "samples_seconds": [
+          0.007644916000000001,
+          0.007626333000000001,
+          0.007716542000000001,
+          0.007624041000000001,
+          0.007645791000000001
+        ],
+        "median_seconds": 0.007644916000000001,
+        "p95_seconds": 0.0077023918000000005
+      },
+      "warm_ratio_to_healpy": 28.396829343841056,
+      "host_to_host_ratio_to_healpy": 27.52031546193575
+    },
+    "map2alm": {
+      "host_to_device_seconds": 0.000204083,
+      "device_to_host_seconds": 0.000114209,
+      "lowering_seconds": 0.9091945840000001,
+      "compilation_seconds": 1.723531917,
+      "compile_requests": 1,
+      "compilation_count": null,
+      "first_execution_seconds": 0.146897,
+      "warm_execution": {
+        "samples_seconds": [
+          0.145188125,
+          0.14499720800000002,
+          0.144425083,
+          0.145272292,
+          0.143728667
+        ],
+        "median_seconds": 0.14499720800000002,
+        "p95_seconds": 0.1452554586
+      },
+      "host_to_host": {
+        "samples_seconds": [
+          0.144421125,
+          0.14384354100000002,
+          0.14630020800000001,
+          0.146773084,
+          0.142963125
+        ],
+        "median_seconds": 0.144421125,
+        "p95_seconds": 0.1466785088
+      },
+      "device_memory_stats": [
+        null
+      ],
+      "compiled_memory_bytes": {
+        "argument_size_in_bytes": 1572864,
+        "output_size_in_bytes": 1182720,
+        "alias_size_in_bytes": 0,
+        "temp_size_in_bytes": 11414784,
+        "generated_code_size_in_bytes": 0
+      },
+      "devices": [
+        "TFRT_CPU_0"
+      ],
+      "accuracy": {
+        "relative_l2": 2.650464009512402e-14,
+        "max_absolute": 1.218042852066438e-15,
+        "reference_peak": 0.027931300276351646,
+        "worst_index": 677
+      },
+      "healpy": {
+        "first_seconds": 0.011081291,
+        "samples_seconds": [
+          0.011024417,
+          0.011616542,
+          0.011884375,
+          0.011051375,
+          0.010721417
+        ],
+        "median_seconds": 0.011051375,
+        "p95_seconds": 0.0118308084
+      },
+      "warm_ratio_to_healpy": 13.120286661162073,
+      "host_to_host_ratio_to_healpy": 13.06815893949848
+    }
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "nside": 16,
+  "seed": 1729,
+  "jax": "0.9.0.1",
+  "healpy": "1.18.1",
+  "devices": [
+    "TFRT_CPU_0"
+  ],
+  "cases": [
+    {
+      "lmax": 0,
+      "mmax": 0,
+      "alm2map": {
+        "max_absolute": 0.0,
+        "relative_l2": 0.0
+      },
+      "map2alm": {
+        "max_absolute": 0.0,
+        "relative_l2": 0.0
+      }
+    },
+    {
+      "lmax": 1,
+      "mmax": 0,
+      "alm2map": {
+        "max_absolute": 5.551115123125783e-17,
+        "relative_l2": 1.2529492673707986e-16
+      },
+      "map2alm": {
+        "max_absolute": 3.469446951953614e-18,
+        "relative_l2": 1.1782334053176409e-16
+      }
+    },
+    {
+      "lmax": 1,
+      "mmax": 1,
+      "alm2map": {
+        "max_absolute": 8.881784197001252e-16,
+        "relative_l2": 1.973382592088321e-16
+      },
+      "map2alm": {
+        "max_absolute": 3.1031676915590914e-17,
+        "relative_l2": 3.122421162729931e-16
+      }
+    },
+    {
+      "lmax": 32,
+      "mmax": 0,
+      "alm2map": {
+        "max_absolute": 1.2967404927621828e-13,
+        "relative_l2": 4.529945827843977e-15
+      },
+      "map2alm": {
+        "max_absolute": 1.0547118733938987e-15,
+        "relative_l2": 5.172347136116423e-15
+      }
+    },
+    {
+      "lmax": 32,
+      "mmax": 16,
+      "alm2map": {
+        "max_absolute": 2.398081733190338e-13,
+        "relative_l2": 2.4603303017243078e-15
+      },
+      "map2alm": {
+        "max_absolute": 8.777700788442644e-16,
+        "relative_l2": 2.772419239401285e-15
+      }
+    },
+    {
+      "lmax": 32,
+      "mmax": 32,
+      "alm2map": {
+        "max_absolute": 4.298783551348606e-13,
+        "relative_l2": 2.6861026416141186e-15
+      },
+      "map2alm": {
+        "max_absolute": 1.304512053934559e-15,
+        "relative_l2": 2.6604945770580662e-15
+      }
+    },
+    {
+      "lmax": 47,
+      "mmax": 0,
+      "alm2map": {
+        "max_absolute": 5.444533712761768e-13,
+        "relative_l2": 1.079296086666699e-14
+      },
+      "map2alm": {
+        "max_absolute": 1.0824674490095276e-15,
+        "relative_l2": 5.8345691913151264e-15
+      }
+    },
+    {
+      "lmax": 47,
+      "mmax": 23,
+      "alm2map": {
+        "max_absolute": 2.984279490192421e-13,
+        "relative_l2": 3.2491910214674356e-15
+      },
+      "map2alm": {
+        "max_absolute": 9.520202896097505e-16,
+        "relative_l2": 3.4209589989807164e-15
+      }
+    },
+    {
+      "lmax": 47,
+      "mmax": 47,
+      "alm2map": {
+        "max_absolute": 5.617728504603292e-13,
+        "relative_l2": 3.3015065526613095e-15
+      },
+      "map2alm": {
+        "max_absolute": 1.734723475976807e-15,
+        "relative_l2": 3.5154891259942034e-15
+      }
+    }
+  ]
+}

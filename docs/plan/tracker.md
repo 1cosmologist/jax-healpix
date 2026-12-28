@@ -12,8 +12,8 @@ each handoff. Obtain approval for code changes as required by [AGENTS.md](../../
 - [ ] [01 Layout](01-layout.md) — implementation and initial comparisons complete; qualification remains open.
 - [x] [02 Longitude](02-longitude.md) — small-FP64 implementation and stage checks complete; 01 qualification deferred by user.
 - [x] [03 Latitude](03-latitude.md) — FP64 stage checks complete; scaling and full-transform qualification remain open.
-- [ ] [04 Scalar SHT](04-scalar.md) — ready, scheduled after stage experiments.
-- [ ] [05 Scaling](05-scaling.md) — stage work ready, final qualification needs 04.
+- [x] [04 Scalar SHT](04-scalar.md) — scalar integration and baseline complete; see below.
+- [ ] [05 Scaling](05-scaling.md) — first round closed, final qualification needs 04.
 - [ ] [06 Spin](06-spin.md) — needs 04 and the scaling design from 05.
 - [ ] [07 Analysis](07-analysis.md) — needs 04 and 06 for polarization.
 - [ ] [08 Pixels](08-pixels.md) — ready under the user's deferral of 01 qualification; can proceed alongside 03.
@@ -191,6 +191,40 @@ relative L2 errors were 9.44e-13 and 8.07e-13. The revised latitude suite
 passed 19 tests, the full suite passed 180, and a temporary Meson installation
 was exercised.
 
+## Step 04 detail
+
+- Added FP64 RING scalar `alm2map` and uniform `map2alm(iter=0)` on top of the
+  unweighted paired latitude and longitude stages. The public default of three
+  analysis iterations is retained and rejected until implemented. Unsupported
+  options and the unmasked-input requirement are documented in the
+  [scalar contract](../scalar.md) and [compatibility ledger](../compatibility.md).
+- The focused scalar suite passed 17 cases with x64 enabled and one-thread
+  environment settings. These compare both directions with healpy and DUCC,
+  direct harmonic sums, selected modes, round trips, JIT, batching, adjoints
+  and gradients. It includes NSIDE 1, 2, 4, 5, 8 and 16; NSIDE 3 is excluded.
+- The full suite passed 392 tests with three expected failures. A CPU-dispatch
+  regression and an expanded x64-disabled check were added during that run;
+  those checks and the package import check subsequently passed separately
+  (three tests). No change was made to the production code after the full run.
+- The [extended validation grid](../../benchmarks/results/s4_scalar/README.md#small-resolution-grid)
+  passed both compiled directions against healpy for all 51 distinct planned
+  degree/order combinations at those NSIDEs, including truncated orders.
+- [Composed measurements](../../benchmarks/results/s4_scalar/README.md) compare
+  the rectangular control, blocked candidate, phase reuse and public calls.
+  The repeated N=128 full-order synthesis benefit supports a single-map CPU
+  dispatch to blocked conditional scaling; analysis retains the control.
+  Phase reuse showed no composed gain in its one measured run. Public N=128
+  warm medians were 158.33 ms for synthesis and 150.56 ms for analysis,
+  respectively 18.82 and 13.21 times healpy. Relative L2 errors were 2.66e-14
+  and 2.65e-14. GPU, tuned production threading, peak live memory and actual
+  compilation counts remain unmeasured; these results do not establish parity.
+- A subsequent [ten-thread-available comparison](../../benchmarks/results/s4_scalar_10threads/README.md)
+  measured the same NSIDE 128 inputs across JAX, healpy and DUCC. Warm synthesis
+  medians were 139.4, 1.63 and 1.55 ms; analysis medians were 151.5, 2.45 and
+  1.42 ms. Average process CPU use ranged from 3.25 to 7.66 cores depending on
+  library and direction, so availability did not mean ten cores were fully
+  occupied. These are CPU observations, not GPU or production qualification.
+
 ## Evidence and deviations
 
 - Step 00's reference-only tests and original CPU baselines compare healpy,
@@ -245,16 +279,15 @@ beside each completed item. A completed experiment does not certify parity.
 - [x] [F2](05b-longitude.md#f2-reuse-geometry) Retain an explicit reusable phase table; [setup, reuse, accuracy and memory](../../benchmarks/results/f2_geometry/README.md).
 - [x] [F3](05b-longitude.md#f3-verify-one-bluestein-transform) Evaluate a single Bluestein transform; a large shifted synthesis case failed the strict elementwise check, as did the exact control. [Evidence](../../benchmarks/results/f3_bluestein/README.md).
 - [x] [F4](05b-longitude.md#f4-batch-the-caps) Skipped because the F3 strict numerical prerequisite failed; no bucketed-cap candidate was implemented. [Failure fixture](../../benchmarks/results/f3_bluestein/README.md#large-ring-failure).
-- [ ] [04](04-scalar.md) Integrate verified variants and record the chosen paths.
+- [x] [04](04-scalar.md) Integrate verified variants and record the chosen paths. [Composed evidence](../../benchmarks/results/s4_scalar/README.md).
 - [ ] [Q1](05-scaling.md#q1-qualify-the-composed-transform) Qualify accuracy, speed and memory.
 
 ## Next handoff
 
-The user deferred pending steps 00 and 01 and asked to stop after the stage
-optimization tasks. F4 was skipped after F3 failed the strict numerical gate.
-Step 04 and Q1 remain open; investigate the F3 fixture before reopening F4.
-The [latitude handover](latitude-handover.md) summarizes L1–L7 tests, choices
-and risks for step 04. Step 08 remains independent. Keep the outstanding
+Pending steps 00 and 01 remain deferred. Step 04 has established a composed
+scalar baseline. Follow the [optimization review](05c-optimization-review.md)
+for gradient memory, numerical follow-up, GPU profiling and Q1. Step 08 remains
+independently available. Keep the outstanding
 reference, instrumentation and compatibility work open. Use the specified
 conda Python and keep reference-only tests offline. Exclude NSIDE 3 from test cases as requested; other planned
 non-power-of-two RING cases are unchanged. The compatibility ledger records

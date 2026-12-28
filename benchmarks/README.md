@@ -113,8 +113,8 @@ timings, DUCC host timings and candidate/reference ratios. The existing NSIDE
 4, 8 and 16 records are small FP64 cases with one-thread environment settings;
 they are useful for observing compilation growth, not for a production parity
 claim. JAX's actual worker count, compilation count, per-call peak live memory
-and GPU behavior remain unmeasured. End-to-end healpy transform impact cannot
-be measured until step 04 composes the spherical transform.
+and GPU behavior remain unmeasured. Separate [composed transform measurements](results/s4_scalar/README.md)
+compare both public directions with healpy.
 
 For the F1 comparison, use `--fft-method complex` for the original control or
 `--fft-method real` for the half-spectrum candidate, in separate fresh
@@ -188,3 +188,26 @@ The `latitude_n*` records predate the vectorized recurrence; the newer
 `latitude_vectorized_n*` records use the current implementation and default
 256-ring tile. The older timing records use 32-ring tiles, so those comparisons
 include the effects of tiling and the rescaling change as well as vectorization.
+
+## Composed scalar transforms
+
+`scalar.py` measures full scalar synthesis and uniform `iter=0` analysis
+against healpy on identical seeded data. It checks both directions before
+timing, reports global errors, synchronizes calls and retains raw samples,
+compilation, transfers and compiler buffer sizes. For example, run each
+variant in a fresh process with the prescribed environment:
+
+```sh
+MPLCONFIGDIR=/private/tmp/mpl-jax-healpix XDG_CACHE_HOME=/private/tmp \
+JAX_ENABLE_X64=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+/Users/shamik/opt/cmbenv/mac-0.0.1/conda/bin/python benchmarks/scalar.py \
+  --nside 128 --variant public --samples 5 --output /private/tmp/scalar128.json
+```
+
+`control` selects paired rectangular latitude, `blocked` adds 128-order
+blocks and conditional scale recovery, and `phase` supplies a reusable phase
+table to the rectangular control. `public` measures the public dispatch.
+The host-to-host measurements use a compiled callable and include transfers;
+they do not include repeated eager Python validation. They do not measure
+peak live memory or actual JAX worker counts. See the
+[step 04 records](results/s4_scalar/README.md) for decisions and limitations.

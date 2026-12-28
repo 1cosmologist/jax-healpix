@@ -1,5 +1,9 @@
 # 05 · Optimize the scalar transform one change at a time
 
+P0 through F4 below describe the original experiment sequence. See the
+[round one review](05c-optimization-review.md) for outcomes and the next
+experiments. [Step 04](04-scalar.md) established the composed scalar baseline.
+
 ## What costs time
 
 At NSIDE 512 and L = M = 1535, latitude accounts for over 99% of the sum

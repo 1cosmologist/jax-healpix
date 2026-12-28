@@ -99,8 +99,7 @@ requested. The following differences are known:
 
 The [longitude operators](longitude.md) implement internal unweighted Fourier
 stages, not healpy public names. Their small-resolution FP64 outputs are checked
-against direct sums and DUCC; FP32 is checked separately. Full spherical
-transforms and their healpy compatibility remain pending step 04. The user
+against direct sums and DUCC; FP32 is checked separately. The user
 deferred the outstanding step 00 and 01 qualification while this work proceeds.
 The F1 analysis path now defaults to a real FFT; synthesis retains the complex
 FFT. Both preserve the documented stage contract on the tested cases. See the
@@ -116,8 +115,7 @@ skipped pending that numerical issue. See the [evidence](../benchmarks/results/f
 
 The [latitude operators](latitude.md) are unweighted internal scalar stages,
 not healpy public names. They require complex128 and JAX x64. Their phase and
-packed layout are checked against SciPy and DUCC; they do not yet provide the
-public `alm2map` or `map2alm` behavior, which remains pending step 04. Stage
+packed layout are checked against SciPy and DUCC. Stage
 performance and the remaining qualification limits are in the
 [tracker](plan/tracker.md).
 
@@ -126,6 +124,19 @@ relative L2 error 1.99e-10 against DUCC near the pole, above the 1e-10
 qualification target. This does not establish an end-to-end healpy result;
 the [fixture and two-degree experiment](../benchmarks/results/l5_paired_recurrence/README.md)
 remain open for numerical follow-up.
+
+## Step 04 scalar subset
+
+The [scalar transforms](scalar.md) provide `alm2map` and uniform
+`map2alm(iter=0)` in FP64 RING ordering, with independent scalar stacks when
+`pol=False`. The public default `iter=3` is retained and raises until
+iterations are implemented. Masked arrays are rejected; UNSEEN sentinel pixels
+are not detected or replaced, so callers must supply unmasked values.
+Polarization, smoothing, pixel windows, cuts and extra weights raise instead
+of silently changing the requested operation. Outputs are immutable JAX arrays,
+x64 is required, and the deprecated `verbose` argument does not warn. Other
+exception and dtype behavior is not fully qualified. See the
+[tracker](plan/tracker.md) for test and performance evidence.
 
 | Reference name | Signature / kind | Owner (roadmap / tests) | Status |
 |---|---|---|---|
@@ -153,7 +164,7 @@ remain open for numerical follow-up.
 | `healpy.Rotator.rots` | `property` | 11 / test_rotator | pending |
 | `healpy.UNSEEN` | `constant (float)` | 09 / test_pixelfunc, test_query | pending |
 | `healpy.alm2cl` | `(alms1, alms2=None, lmax=None, mmax=None, lmax_out=None, nspec=None)` | 10 / test_sphtfunc | pending |
-| `healpy.alm2map` | `(alms, nside, lmax=None, mmax=None, pixwin=False, fwhm=0.0, sigma=None, pol=True, inplace=False, verbose=True)` | 04 / test_sphtfunc | pending |
+| `healpy.alm2map` | `(alms, nside, lmax=None, mmax=None, pixwin=False, fwhm=0.0, sigma=None, pol=True, inplace=False, verbose=True)` | 04 / test_sphtfunc | partial |
 | `healpy.alm2map_der1` | `(alm, nside, lmax=None, mmax=None)` | 06 / test_spinfunc | pending |
 | `healpy.alm2map_spin` | `(alms, nside, spin, lmax, mmax=None)` | 06 / test_spinfunc | pending |
 | `healpy.almxfl` | `(alm, fl, mmax=None, inplace=False)` | 10 / test_sphtfunc | pending |
@@ -197,7 +208,7 @@ remain open for numerical follow-up.
 | `healpy.isnsideok` | `(nside, nest=False)` | 01 / test_pixelfunc, test_sphtfunc | partial |
 | `healpy.line_integral_convolution` | `(Q, U, steps=100, kernel_steps=50, step_radian=0.003, pol_min=-1e+30, pol_max=1e+30, rand_seed=42, ell=None, texture=None, modulate=False)` | 09 / test_line_integral_convolution | pending |
 | `healpy.ma` | `(m, badval=-1.6375e+30, rtol=1e-05, atol=1e-08, copy=True)` | 09 / test_pixelfunc, test_query | pending |
-| `healpy.map2alm` | `(maps, lmax=None, mmax=None, iter=3, pol=True, use_weights=False, datapath=None, gal_cut=0, use_pixel_weights=False, verbose=True)` | 04 / test_sphtfunc | pending |
+| `healpy.map2alm` | `(maps, lmax=None, mmax=None, iter=3, pol=True, use_weights=False, datapath=None, gal_cut=0, use_pixel_weights=False, verbose=True)` | 04 / test_sphtfunc | partial |
 | `healpy.map2alm_lsq` | `(maps, lmax, mmax, pol=True, tol=1e-10, maxiter=20)` | 07 / test_sphtfunc | pending |
 | `healpy.map2alm_spin` | `(maps, spin, lmax=None, mmax=None)` | 06 / test_spinfunc | pending |
 | `healpy.maptype` | `(m)` | 09 / test_pixelfunc, test_query | pending |
@@ -297,7 +308,7 @@ remain open for numerical follow-up.
 | `healpy.sphtfunc` | `module` | 13 / namespace review | pending |
 | `healpy.sphtfunc.Alm` | `()` | 01 / test_pixelfunc, test_sphtfunc | partial |
 | `healpy.sphtfunc.alm2cl` | `(alms1, alms2=None, lmax=None, mmax=None, lmax_out=None, nspec=None)` | 10 / test_sphtfunc | pending |
-| `healpy.sphtfunc.alm2map` | `(alms, nside, lmax=None, mmax=None, pixwin=False, fwhm=0.0, sigma=None, pol=True, inplace=False, verbose=True)` | 04 / test_sphtfunc | pending |
+| `healpy.sphtfunc.alm2map` | `(alms, nside, lmax=None, mmax=None, pixwin=False, fwhm=0.0, sigma=None, pol=True, inplace=False, verbose=True)` | 04 / test_sphtfunc | partial |
 | `healpy.sphtfunc.alm2map_der1` | `(alm, nside, lmax=None, mmax=None)` | 06 / test_spinfunc | pending |
 | `healpy.sphtfunc.alm2map_spin` | `(alms, nside, spin, lmax, mmax=None)` | 06 / test_spinfunc | pending |
 | `healpy.sphtfunc.almxfl` | `(alm, fl, mmax=None, inplace=False)` | 10 / test_sphtfunc | pending |
@@ -305,7 +316,7 @@ remain open for numerical follow-up.
 | `healpy.sphtfunc.beam2bl` | `(beam, theta, lmax)` | 10 / test_sphtfunc | pending |
 | `healpy.sphtfunc.bl2beam` | `(bl, theta)` | 10 / test_sphtfunc | pending |
 | `healpy.sphtfunc.gauss_beam` | `(fwhm, lmax=512, pol=False)` | 10 / test_sphtfunc | pending |
-| `healpy.sphtfunc.map2alm` | `(maps, lmax=None, mmax=None, iter=3, pol=True, use_weights=False, datapath=None, gal_cut=0, use_pixel_weights=False, verbose=True)` | 04 / test_sphtfunc | pending |
+| `healpy.sphtfunc.map2alm` | `(maps, lmax=None, mmax=None, iter=3, pol=True, use_weights=False, datapath=None, gal_cut=0, use_pixel_weights=False, verbose=True)` | 04 / test_sphtfunc | partial |
 | `healpy.sphtfunc.map2alm_lsq` | `(maps, lmax, mmax, pol=True, tol=1e-10, maxiter=20)` | 07 / test_sphtfunc | pending |
 | `healpy.sphtfunc.map2alm_spin` | `(maps, spin, lmax=None, mmax=None)` | 06 / test_spinfunc | pending |
 | `healpy.sphtfunc.pixwin` | `(nside, pol=False, lmax=None)` | 10 / test_sphtfunc | pending |
