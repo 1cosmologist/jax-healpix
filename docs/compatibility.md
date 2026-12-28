@@ -138,6 +138,17 @@ x64 is required, and the deprecated `verbose` argument does not warn. Other
 exception and dtype behavior is not fully qualified. See the
 [tracker](plan/tracker.md) for test and performance evidence.
 
+## Step 08 pixel geometry
+
+Pixel conversions, ordering, face coordinates, boundaries, neighbors and
+interpolation are implemented with the [documented limitations](pixels.md):
+JAX arrays and x64, static scalar NSIDE and flags, no traced value validation,
+and no masked map support for reordering or interpolation. Exact `vec2pix`
+boundary ties and zero-weight interpolation neighbors at pixel centers can
+disagree with healpy; reference tests track both discrepancies. Multidimensional
+`ang2vec` uses a final component axis instead of healpy's transpose. These
+names remain partial pending broader compatibility and performance qualification.
+
 | Reference name | Signature / kind | Owner (roadmap / tests) | Status |
 |---|---|---|---|
 | `healpy.Alm` | `()` | 01 / test_pixelfunc, test_sphtfunc | partial |
@@ -169,13 +180,13 @@ exception and dtype behavior is not fully qualified. See the
 | `healpy.alm2map_spin` | `(alms, nside, spin, lmax, mmax=None)` | 06 / test_spinfunc | pending |
 | `healpy.almxfl` | `(alm, fl, mmax=None, inplace=False)` | 10 / test_sphtfunc | pending |
 | `healpy.anafast` | `(map1, map2=None, nspec=None, lmax=None, mmax=None, iter=3, alm=False, pol=True, use_weights=False, datapath=None, gal_cut=0, use_pixel_weights=False)` | 10 / test_sphtfunc | pending |
-| `healpy.ang2pix` | `(nside, theta, phi, nest=False, lonlat=False)` | 08 / test_pixelfunc | pending |
-| `healpy.ang2vec` | `(theta, phi, lonlat=False)` | 08 / test_pixelfunc | pending |
+| `healpy.ang2pix` | `(nside, theta, phi, nest=False, lonlat=False)` | 08 / test_pixelfunc | partial |
+| `healpy.ang2vec` | `(theta, phi, lonlat=False)` | 08 / test_pixelfunc | partial |
 | `healpy.azeqview` | `(map=None, fig=None, rot=None, zat=None, coord=None, unit='', xsize=800, ysize=None, reso=1.5, lamb=False, half_sky=False, title=None, nest=False, remove_dip=False, remove_mono=False, gal_cut=0, min=None, max=None, flip='astro', format='%.3g', cbar=True, cmap=None, badcolor='gray', bgcolor='white', norm=None, aspect=None, hold=False, sub=None, reuse_axes=False, margins=None, notext=False, return_projected_map=False, alpha=None)` | display | excluded |
 | `healpy.beam2bl` | `(beam, theta, lmax)` | 10 / test_sphtfunc | pending |
 | `healpy.bl2beam` | `(bl, theta)` | 10 / test_sphtfunc | pending |
 | `healpy.blm_gauss` | `(fwhm, lmax, pol=False)` | 10 / test_sphtfunc | pending |
-| `healpy.boundaries` | `(nside, pix, step=1, nest=False)` | 09 / test_pixelfunc, test_query | pending |
+| `healpy.boundaries` | `(nside, pix, step=1, nest=False)` | 09 / test_pixelfunc, test_query | partial |
 | `healpy.cartview` | `(map=None, fig=None, rot=None, zat=None, coord=None, unit='', xsize=800, ysize=None, lonra=None, latra=None, title='Cartesian view', nest=False, remove_dip=False, remove_mono=False, gal_cut=0, min=None, max=None, flip='astro', format='%.3g', cbar=True, cmap=None, badcolor='gray', bgcolor='white', norm=None, aspect=None, hold=False, sub=None, reuse_axes=False, margins=None, notext=False, return_projected_map=False, alpha=None)` | display | excluded |
 | `healpy.check_max_nside` | `(nside)` | 01 / test_pixelfunc, test_sphtfunc | partial |
 | `healpy.cookbook` | `module` | 13 / namespace review | pending |
@@ -196,9 +207,9 @@ exception and dtype behavior is not fully qualified. See the
 | `healpy.fitsfunc.write_cl` | `(filename, cl, dtype=None, overwrite=False)` | 12 / test_fitsfunc | pending |
 | `healpy.fitsfunc.write_map` | `(filename, m, nest=False, dtype=None, fits_IDL=True, coord=None, partial=False, column_names=None, column_units=None, extra_header=(), overwrite=False)` | 12 / test_fitsfunc | pending |
 | `healpy.gauss_beam` | `(fwhm, lmax=512, pol=False)` | 10 / test_sphtfunc | pending |
-| `healpy.get_all_neighbours` | `(nside, theta, phi=None, nest=False, lonlat=False)` | 08 / test_pixelfunc | pending |
-| `healpy.get_interp_val` | `(m, theta, phi, nest=False, lonlat=False)` | 08 / test_pixelfunc | pending |
-| `healpy.get_interp_weights` | `(nside, theta, phi=None, nest=False, lonlat=False)` | 08 / test_pixelfunc | pending |
+| `healpy.get_all_neighbours` | `(nside, theta, phi=None, nest=False, lonlat=False)` | 08 / test_pixelfunc | partial |
+| `healpy.get_interp_val` | `(m, theta, phi, nest=False, lonlat=False)` | 08 / test_pixelfunc | partial |
+| `healpy.get_interp_weights` | `(nside, theta, phi=None, nest=False, lonlat=False)` | 08 / test_pixelfunc | partial |
 | `healpy.get_map_size` | `(m)` | 09 / test_pixelfunc, test_query | pending |
 | `healpy.get_nside` | `(m)` | 09 / test_pixelfunc, test_query | pending |
 | `healpy.gnomview` | `(map=None, fig=None, rot=None, coord=None, unit='', xsize=200, ysize=None, reso=1.5, title='Gnomonic view', nest=False, remove_dip=False, remove_mono=False, gal_cut=0, min=None, max=None, flip='astro', format='%.3g', cbar=True, cmap=None, badcolor='gray', bgcolor='white', norm=None, hold=False, sub=None, reuse_axes=False, margins=None, notext=False, return_projected_map=False, no_plot=False, alpha=None)` | display | excluded |
@@ -215,10 +226,10 @@ exception and dtype behavior is not fully qualified. See the
 | `healpy.mask_bad` | `(m, badval=-1.6375e+30, rtol=1e-05, atol=1e-08)` | 09 / test_pixelfunc, test_query | pending |
 | `healpy.mask_good` | `(m, badval=-1.6375e+30, rtol=1e-05, atol=1e-08)` | 09 / test_pixelfunc, test_query | pending |
 | `healpy.matplotlib` | `module` | 13 / namespace review | pending |
-| `healpy.max_pixrad` | `(nside, degrees=False)` | 08 / test_pixelfunc | pending |
+| `healpy.max_pixrad` | `(nside, degrees=False)` | 08 / test_pixelfunc | partial |
 | `healpy.mollview` | `(map=None, fig=None, rot=None, coord=None, unit='', xsize=800, title='Mollweide view', nest=False, min=None, max=None, flip='astro', remove_dip=False, remove_mono=False, gal_cut=0, format='%g', format2='%g', cbar=True, cmap=None, badcolor='gray', bgcolor='white', notext=False, norm=None, hold=False, reuse_axes=False, margins=None, sub=None, nlocs=2, return_projected_map=False, alpha=None)` | display | excluded |
 | `healpy.mollzoom` | `(map=None, fig=None, rot=None, coord=None, unit='', xsize=800, title='Mollweide view', nest=False, min=None, max=None, flip='astro', remove_dip=False, remove_mono=False, gal_cut=0, format='%g', cmap=None, norm=None, hold=False, margins=None, sub=None)` | display | excluded |
-| `healpy.nest2ring` | `(nside, ipix)` | 08 / test_pixelfunc | pending |
+| `healpy.nest2ring` | `(nside, ipix)` | 08 / test_pixelfunc | partial |
 | `healpy.newprojplot` | `(theta, phi, fmt=None, lonlat=False, **kwargs)` | display | excluded |
 | `healpy.newvisufunc` | `module` | display | excluded |
 | `healpy.newvisufunc.newprojplot` | `(theta, phi, fmt=None, lonlat=False, **kwargs)` | display | excluded |
@@ -232,19 +243,19 @@ exception and dtype behavior is not fully qualified. See the
 | `healpy.order2npix` | `(order)` | 01 / test_pixelfunc, test_sphtfunc | partial |
 | `healpy.order2nside` | `(order)` | 01 / test_pixelfunc, test_sphtfunc | partial |
 | `healpy.orthview` | `(map=None, fig=None, rot=None, coord=None, unit='', xsize=800, half_sky=False, title='Orthographic view', nest=False, min=None, max=None, flip='astro', remove_dip=False, remove_mono=False, gal_cut=0, format='%g', format2='%g', cbar=True, cmap=None, badcolor='gray', bgcolor='white', notext=False, norm=None, hold=False, margins=None, sub=None, reuse_axes=False, return_projected_map=False, alpha=None)` | display | excluded |
-| `healpy.pix2ang` | `(nside, ipix, nest=False, lonlat=False)` | 08 / test_pixelfunc | pending |
+| `healpy.pix2ang` | `(nside, ipix, nest=False, lonlat=False)` | 08 / test_pixelfunc | partial |
 | `healpy.pix2ring` | `(nside, pix, nest=False)` | 01 / test_pixelfunc, test_sphtfunc | partial |
-| `healpy.pix2vec` | `(nside, ipix, nest=False)` | 08 / test_pixelfunc | pending |
-| `healpy.pix2xyf` | `(nside, ipix, nest=False)` | 08 / test_pixelfunc | pending |
+| `healpy.pix2vec` | `(nside, ipix, nest=False)` | 08 / test_pixelfunc | partial |
+| `healpy.pix2xyf` | `(nside, ipix, nest=False)` | 08 / test_pixelfunc | partial |
 | `healpy.pixelfunc` | `module` | 13 / namespace review | pending |
 | `healpy.pixelfunc.UNSEEN` | `constant (float)` | 09 / test_pixelfunc, test_query | pending |
-| `healpy.pixelfunc.ang2pix` | `(nside, theta, phi, nest=False, lonlat=False)` | 08 / test_pixelfunc | pending |
-| `healpy.pixelfunc.ang2vec` | `(theta, phi, lonlat=False)` | 08 / test_pixelfunc | pending |
+| `healpy.pixelfunc.ang2pix` | `(nside, theta, phi, nest=False, lonlat=False)` | 08 / test_pixelfunc | partial |
+| `healpy.pixelfunc.ang2vec` | `(theta, phi, lonlat=False)` | 08 / test_pixelfunc | partial |
 | `healpy.pixelfunc.fit_dipole` | `(m, nest=False, bad=-1.6375e+30, gal_cut=0)` | 09 / test_pixelfunc, test_query | pending |
 | `healpy.pixelfunc.fit_monopole` | `(m, nest=False, bad=-1.6375e+30, gal_cut=0)` | 09 / test_pixelfunc, test_query | pending |
-| `healpy.pixelfunc.get_all_neighbours` | `(nside, theta, phi=None, nest=False, lonlat=False)` | 08 / test_pixelfunc | pending |
-| `healpy.pixelfunc.get_interp_val` | `(m, theta, phi, nest=False, lonlat=False)` | 08 / test_pixelfunc | pending |
-| `healpy.pixelfunc.get_interp_weights` | `(nside, theta, phi=None, nest=False, lonlat=False)` | 08 / test_pixelfunc | pending |
+| `healpy.pixelfunc.get_all_neighbours` | `(nside, theta, phi=None, nest=False, lonlat=False)` | 08 / test_pixelfunc | partial |
+| `healpy.pixelfunc.get_interp_val` | `(m, theta, phi, nest=False, lonlat=False)` | 08 / test_pixelfunc | partial |
+| `healpy.pixelfunc.get_interp_weights` | `(nside, theta, phi=None, nest=False, lonlat=False)` | 08 / test_pixelfunc | partial |
 | `healpy.pixelfunc.get_map_size` | `(m)` | 09 / test_pixelfunc, test_query | pending |
 | `healpy.pixelfunc.get_min_valid_nside` | `(npix)` | 01 / test_pixelfunc, test_sphtfunc | partial |
 | `healpy.pixelfunc.get_nside` | `(m)` | 09 / test_pixelfunc, test_query | pending |
@@ -254,23 +265,23 @@ exception and dtype behavior is not fully qualified. See the
 | `healpy.pixelfunc.maptype` | `(m)` | 09 / test_pixelfunc, test_query | pending |
 | `healpy.pixelfunc.mask_bad` | `(m, badval=-1.6375e+30, rtol=1e-05, atol=1e-08)` | 09 / test_pixelfunc, test_query | pending |
 | `healpy.pixelfunc.mask_good` | `(m, badval=-1.6375e+30, rtol=1e-05, atol=1e-08)` | 09 / test_pixelfunc, test_query | pending |
-| `healpy.pixelfunc.max_pixrad` | `(nside, degrees=False)` | 08 / test_pixelfunc | pending |
-| `healpy.pixelfunc.nest2ring` | `(nside, ipix)` | 08 / test_pixelfunc | pending |
+| `healpy.pixelfunc.max_pixrad` | `(nside, degrees=False)` | 08 / test_pixelfunc | partial |
+| `healpy.pixelfunc.nest2ring` | `(nside, ipix)` | 08 / test_pixelfunc | partial |
 | `healpy.pixelfunc.npix2nside` | `(npix)` | 01 / test_pixelfunc, test_sphtfunc | partial |
 | `healpy.pixelfunc.nside2npix` | `(nside)` | 01 / test_pixelfunc, test_sphtfunc | partial |
 | `healpy.pixelfunc.nside2order` | `(nside)` | 01 / test_pixelfunc, test_sphtfunc | partial |
 | `healpy.pixelfunc.nside2pixarea` | `(nside, degrees=False)` | 08 / test_pixelfunc | pending |
 | `healpy.pixelfunc.nside2resol` | `(nside, arcmin=False)` | 08 / test_pixelfunc | pending |
 | `healpy.pixelfunc.order2nside` | `(order)` | 01 / test_pixelfunc, test_sphtfunc | partial |
-| `healpy.pixelfunc.pix2ang` | `(nside, ipix, nest=False, lonlat=False)` | 08 / test_pixelfunc | pending |
-| `healpy.pixelfunc.pix2vec` | `(nside, ipix, nest=False)` | 08 / test_pixelfunc | pending |
+| `healpy.pixelfunc.pix2ang` | `(nside, ipix, nest=False, lonlat=False)` | 08 / test_pixelfunc | partial |
+| `healpy.pixelfunc.pix2vec` | `(nside, ipix, nest=False)` | 08 / test_pixelfunc | partial |
 | `healpy.pixelfunc.remove_dipole` | `(m, nest=False, bad=-1.6375e+30, gal_cut=0, fitval=False, copy=True, verbose=True)` | 09 / test_pixelfunc, test_query | pending |
 | `healpy.pixelfunc.remove_monopole` | `(m, nest=False, bad=-1.6375e+30, gal_cut=0, fitval=False, copy=True, verbose=True)` | 09 / test_pixelfunc, test_query | pending |
-| `healpy.pixelfunc.reorder` | `(map_in, inp=None, out=None, r2n=None, n2r=None)` | 09 / test_pixelfunc, test_query | pending |
-| `healpy.pixelfunc.ring2nest` | `(nside, ipix)` | 08 / test_pixelfunc | pending |
+| `healpy.pixelfunc.reorder` | `(map_in, inp=None, out=None, r2n=None, n2r=None)` | 09 / test_pixelfunc, test_query | partial |
+| `healpy.pixelfunc.ring2nest` | `(nside, ipix)` | 08 / test_pixelfunc | partial |
 | `healpy.pixelfunc.ud_grade` | `(map_in, nside_out, pess=False, order_in='RING', order_out=None, power=None, dtype=None)` | 09 / test_pixelfunc, test_query | pending |
-| `healpy.pixelfunc.vec2ang` | `(vectors, lonlat=False)` | 08 / test_pixelfunc | pending |
-| `healpy.pixelfunc.vec2pix` | `(nside, x, y, z, nest=False)` | 08 / test_pixelfunc | pending |
+| `healpy.pixelfunc.vec2ang` | `(vectors, lonlat=False)` | 08 / test_pixelfunc | partial |
+| `healpy.pixelfunc.vec2pix` | `(nside, x, y, z, nest=False)` | 08 / test_pixelfunc | partial |
 | `healpy.pixwin` | `(nside, pol=False, lmax=None)` | 10 / test_sphtfunc | pending |
 | `healpy.projaxes` | `module` | display | excluded |
 | `healpy.projector` | `module` | display | excluded |
@@ -290,9 +301,9 @@ exception and dtype behavior is not fully qualified. See the
 | `healpy.read_map` | `(filename, field=0, dtype=None, nest=False, partial=False, hdu=1, h=False, verbose=True, memmap=False)` | 12 / test_fitsfunc | pending |
 | `healpy.remove_dipole` | `(m, nest=False, bad=-1.6375e+30, gal_cut=0, fitval=False, copy=True, verbose=True)` | 09 / test_pixelfunc, test_query | pending |
 | `healpy.remove_monopole` | `(m, nest=False, bad=-1.6375e+30, gal_cut=0, fitval=False, copy=True, verbose=True)` | 09 / test_pixelfunc, test_query | pending |
-| `healpy.reorder` | `(map_in, inp=None, out=None, r2n=None, n2r=None)` | 09 / test_pixelfunc, test_query | pending |
+| `healpy.reorder` | `(map_in, inp=None, out=None, r2n=None, n2r=None)` | 09 / test_pixelfunc, test_query | partial |
 | `healpy.resize_alm` | `(alm, lmax, mmax, lmax_out, mmax_out)` | 01 / test_pixelfunc, test_sphtfunc | partial |
-| `healpy.ring2nest` | `(nside, ipix)` | 08 / test_pixelfunc | pending |
+| `healpy.ring2nest` | `(nside, ipix)` | 08 / test_pixelfunc | partial |
 | `healpy.ringinfo` | `(nside, ring)` | 01 / test_pixelfunc, test_sphtfunc | partial |
 | `healpy.rotate_alm` | `(alm, psi=0.0, theta=0.0, phi=0.0, matrix=None, lmax=None, mmax=None)` | 11 / test_rotator | pending |
 | `healpy.rotator` | `module` | 13 / namespace review | pending |
@@ -329,9 +340,9 @@ exception and dtype behavior is not fully qualified. See the
 | `healpy.synfast` | `(cls, nside, lmax=None, mmax=None, alm=False, pol=True, pixwin=False, fwhm=0.0, sigma=None, new=False, verbose=True)` | 10 / test_sphtfunc | pending |
 | `healpy.ud_grade` | `(map_in, nside_out, pess=False, order_in='RING', order_out=None, power=None, dtype=None)` | 09 / test_pixelfunc, test_query | pending |
 | `healpy.utils` | `module` | 13 / namespace review | pending |
-| `healpy.vec2ang` | `(vectors, lonlat=False)` | 08 / test_pixelfunc | pending |
+| `healpy.vec2ang` | `(vectors, lonlat=False)` | 08 / test_pixelfunc | partial |
 | `healpy.vec2dir` | `(vec, vy=None, vz=None, lonlat=False)` | 11 / test_rotator | pending |
-| `healpy.vec2pix` | `(nside, x, y, z, nest=False)` | 08 / test_pixelfunc | pending |
+| `healpy.vec2pix` | `(nside, x, y, z, nest=False)` | 08 / test_pixelfunc | partial |
 | `healpy.version` | `module` | 13 / namespace review | pending |
 | `healpy.visufunc` | `module` | display | excluded |
 | `healpy.visufunc.cartview` | `(map=None, fig=None, rot=None, zat=None, coord=None, unit='', xsize=800, ysize=None, lonra=None, latra=None, title='Cartesian view', nest=False, remove_dip=False, remove_mono=False, gal_cut=0, min=None, max=None, flip='astro', format='%.3g', cbar=True, cmap=None, badcolor='gray', bgcolor='white', norm=None, aspect=None, hold=False, sub=None, reuse_axes=False, margins=None, notext=False, return_projected_map=False, alpha=None)` | display | excluded |
@@ -346,6 +357,6 @@ exception and dtype behavior is not fully qualified. See the
 | `healpy.write_alm` | `(filename, alms, out_dtype=None, lmax=-1, mmax=-1, mmax_in=-1, overwrite=False)` | 12 / test_fitsfunc | pending |
 | `healpy.write_cl` | `(filename, cl, dtype=None, overwrite=False)` | 12 / test_fitsfunc | pending |
 | `healpy.write_map` | `(filename, m, nest=False, dtype=None, fits_IDL=True, coord=None, partial=False, column_names=None, column_units=None, extra_header=(), overwrite=False)` | 12 / test_fitsfunc | pending |
-| `healpy.xyf2pix` | `(nside, x, y, face, nest=False)` | 08 / test_pixelfunc | pending |
+| `healpy.xyf2pix` | `(nside, x, y, face, nest=False)` | 08 / test_pixelfunc | partial |
 | `healpy.zoomtool` | `module` | display | excluded |
 | `healpy.zoomtool.mollzoom` | `(map=None, fig=None, rot=None, coord=None, unit='', xsize=800, title='Mollweide view', nest=False, min=None, max=None, flip='astro', remove_dip=False, remove_mono=False, gal_cut=0, format='%g', cmap=None, norm=None, hold=False, margins=None, sub=None)` | display | excluded |

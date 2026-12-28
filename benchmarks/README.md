@@ -62,6 +62,18 @@ separately. The NSIDE 1024 runs used `--max-memory-gib 12`.
 
 ## Geometry and packed-alm indexing
 
+`pixels.py` verifies and benchmarks the six RING angle, pixel and vector
+conversions against healpy. Use the same environment as `layout.py`, with
+`--nside 256 --count 1000000 --samples 20 --output <path>`. Run scalar
+(`--count 1`) and batch cases in separate fresh processes. Results include
+compiled and public host-to-host timings, lowering, compilation, transfer and
+raw samples. See [step 08a results](results/pixels_08a/README.md).
+
+`pixel_geometry.py` compares face coordinates, ordering, boundaries,
+neighbors, interpolation and maximum pixel radius using the same environment.
+See [step 08b/c results](results/pixels_08bc/README.md) for scalar and
+100,000-element runs; reorder uses a full NSIDE 256 map in each run.
+
 `layout.py` checks and times vectorized `Alm.getidx`, `Alm.getlm`, and
 `ringinfo` against healpy. Example (run from the project root):
 

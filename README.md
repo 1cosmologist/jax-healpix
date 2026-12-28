@@ -2,14 +2,15 @@
 
 This project is building a JAX-native implementation of HEALPix, using
 healpy 1.18.1 as its initial compatibility reference. Geometry and packed-alm
-layout helpers and FP64 RING scalar synthesis and uniform analysis are
-available. Polarization and iterative analysis are not yet implemented.
+layout helpers, pixel geometry and ordering, and FP64 RING scalar synthesis
+and uniform analysis are available. Polarization and iterative analysis are not yet implemented.
 Plotting and display projections are outside its scope.
 
 See the [roadmap](docs/plan/README.md), [task tracker](docs/plan/tracker.md),
 [validation contract](docs/plan/validation.md),
 [compatibility inventory](docs/compatibility.md), and
 [geometry and coefficient layout](docs/layout.md).
+[Pixel geometry](docs/pixels.md) describes the supported subset and limits.
 [Longitude](docs/longitude.md) and [latitude](docs/latitude.md) document the
 internal transform operators; [scalar transforms](docs/scalar.md) describes
 the supported public subset and its limits.

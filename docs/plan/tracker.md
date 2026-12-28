@@ -16,7 +16,7 @@ each handoff. Obtain approval for code changes as required by [AGENTS.md](../../
 - [ ] [05 Scaling](05-scaling.md) — first round closed, final qualification needs 04.
 - [ ] [06 Spin](06-spin.md) — needs 04 and the scaling design from 05.
 - [ ] [07 Analysis](07-analysis.md) — needs 04 and 06 for polarization.
-- [ ] [08 Pixels](08-pixels.md) — ready under the user's deferral of 01 qualification; can proceed alongside 03.
+- [ ] [08 Pixels](08-pixels.md) — all slices implemented; boundary-tie compatibility and performance qualification remain open.
 - [ ] [09 Maps and regions](09-maps.md) — blocked on 08.
 - [ ] [10 Spectra](10-spectra.md) — blocked on 06, 07 and 08.
 - [ ] [11 Rotation](11-rotation.md) — blocked on 06 and 08.
@@ -225,6 +225,34 @@ was exercised.
   library and direction, so availability did not mean ten cores were fully
   occupied. These are CPU observations, not GPU or production qualification.
 
+## Step 08 detail
+
+- Added RING and NESTED coordinate conversions, face coordinates, ordering and
+  reordering, boundaries, maximum pixel radius, neighbors and interpolation.
+  The [pixel contract](../pixels.md) documents static arguments, x64, tracing,
+  masks and output differences.
+- The healpy-style tests compare all small pixel centers, face coordinates,
+  permutations, boundaries and neighbor order against healpy and DUCC where
+  available, and random angle and interpolation inputs against healpy. Sparse
+  edge and corner cases reach NSIDE 2²⁹. JIT, batching and continuous
+  derivatives are checked. NSIDE 3 remains excluded.
+- With x64 and one-thread environment settings, the full suite passed 459
+  tests with five expected failures (three pre-existing and two new). An
+  additional broadcast longitude/latitude test added after that run passed
+  separately. Both used the prescribed conda Python and `python -m pytest -q`.
+- Exact `vec2pix` boundary ties can choose a different adjacent pixel; exact
+  pixel-center interpolation can choose different zero-weight neighbors.
+  Expected-failure tests retain both comparisons. Interpolated values at the
+  tested centers agree with healpy. Masked maps are not accepted for reordering
+  or interpolation; complete exception and shape compatibility remains open.
+- [Conversion timings](../../benchmarks/results/pixels_08a/README.md) compare
+  one million inputs and scalar calls. [Geometry timings](../../benchmarks/results/pixels_08bc/README.md)
+  compare 100,000 inputs and a full NSIDE 256 reorder. In one CPU run, public
+  `get_all_neighbours` was 10.4 times healpy; public `pix2ang` was 1.32 times
+  healpy at one million inputs. Actual JAX worker counts, tuned CPU execution,
+  peak live memory, compilation counts and GPU performance remain unmeasured.
+  These results do not establish parity.
+
 ## Evidence and deviations
 
 - Step 00's reference-only tests and original CPU baselines compare healpy,
@@ -286,8 +314,8 @@ beside each completed item. A completed experiment does not certify parity.
 
 Pending steps 00 and 01 remain deferred. Step 04 has established a composed
 scalar baseline. Follow the [optimization review](05c-optimization-review.md)
-for gradient memory, numerical follow-up, GPU profiling and Q1. Step 08 remains
-independently available. Keep the outstanding
+for gradient memory, numerical follow-up, GPU profiling and Q1. Step 08's
+implementation and its open compatibility and qualification work are above. Keep the outstanding
 reference, instrumentation and compatibility work open. Use the specified
 conda Python and keep reference-only tests offline. Exclude NSIDE 3 from test cases as requested; other planned
 non-power-of-two RING cases are unchanged. The compatibility ledger records

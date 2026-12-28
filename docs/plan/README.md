@@ -6,7 +6,7 @@ See the [task tracker](tracker.md) for current progress and handoff notes.
 
 **Current priority** — Qualify the composed scalar baseline under
 [Q1](05-scaling.md#q1-qualify-the-composed-transform). [Step 08](08-pixels.md)
-is independently available. The [optimization review](05c-optimization-review.md)
+has an implementation with qualification open. The [optimization review](05c-optimization-review.md)
 records open numerical issues and next measurements.
 
 ## What to build first
